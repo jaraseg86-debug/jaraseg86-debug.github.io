@@ -1,0 +1,26 @@
+{
+  "id": "/app/encuestas/",
+  "name": "Encuestas",
+  "short_name": "Encuestas",
+  "description": "Resultados de las encuestas de tutoría.",
+  "start_url": "/app/encuestas/",
+  "scope": "/app/encuestas/",
+  "display": "standalone",
+  "background_color": "#f6f4ee",
+  "theme_color": "#b3365b",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "/app/encuestas/icono-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/app/encuestas/icono-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

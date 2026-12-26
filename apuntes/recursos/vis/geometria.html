@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geometría que se mueve</title>
+<style>:root{--papel:#fff;--fondo:#FAF9F6;--linea:#E7E3D9;--tinta:#26231F;--suave:#645E55;--tenue:#9E9689;
+--azul:#3B4FA3;--verde:#2D6A4F;--ocre:#9A5B25;--coral:#C04A3B;--morado:#7A4FA3;--turq:#1F7A80;
+--math:'Cambria','Cambria Math',Georgia,serif;--ui:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--ui);background:var(--fondo);color:var(--tinta);line-height:1.5;-webkit-font-smoothing:antialiased;
+background-image:radial-gradient(rgba(100,94,85,.07) 1px,transparent 1px);background-size:24px 24px}
+.page{max-width:1080px;margin:0 auto;padding:22px 18px 60px}
+header.top{margin-bottom:16px}
+header.top h1{font-family:var(--math);font-size:clamp(1.4rem,3vw,1.9rem);font-weight:600;letter-spacing:-.02em}
+header.top p{color:var(--suave);font-size:.92rem;max-width:760px}
+.tabs{display:inline-flex;flex-wrap:wrap;background:rgba(38,35,31,.06);border-radius:999px;padding:3px;margin:10px 0 14px}
+.tabs button{border:none;background:transparent;padding:7px 15px;border-radius:999px;font:600 .88rem var(--ui);color:var(--suave);cursor:pointer}
+.tabs button.on{background:#fff;color:var(--tinta);box-shadow:0 2px 8px rgba(38,35,31,.1)}
+.card{background:var(--papel);border:1px solid var(--linea);border-radius:16px;box-shadow:0 8px 26px rgba(38,35,31,.05);padding:16px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:820px){html:not(.embed) .grid2{grid-template-columns:1fr}}
+@media(max-width:640px){.embed .grid2{grid-template-columns:1fr}}
+.btn{border:1px solid var(--linea);background:#fff;color:var(--tinta);padding:7px 13px;border-radius:10px;font:600 .86rem var(--ui);cursor:pointer}
+.btn:hover{border-color:var(--suave)}
+.btn.pri{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+.btn:disabled{opacity:.4;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.lbl{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--tenue);margin:12px 0 5px}
+.slider{display:grid;grid-template-columns:28px 1fr 56px;gap:8px;align-items:center;margin:6px 0;font-family:var(--math);font-size:1.05rem}
+.slider input{width:100%;accent-color:var(--tinta)}
+.slider output{text-align:right;font-variant-numeric:tabular-nums}
+.math{font-family:var(--math)}
+.big{font-family:var(--math);font-size:1.6rem}
+.opts{display:flex;flex-direction:column;gap:7px}
+.opt{text-align:left;border:1px solid var(--linea);background:#fff;border-radius:12px;padding:8px 12px;font:500 .93rem var(--ui);color:var(--tinta);cursor:pointer}
+.opt:hover{border-color:var(--suave)}
+.opt.bien{border-color:var(--verde);background:rgba(45,106,79,.08)}
+.opt.mal{border-color:var(--coral);opacity:.55;text-decoration:line-through}
+.fb{margin-top:10px;font-size:.9rem;padding:8px 12px;border-radius:10px}
+.fb.ok{background:rgba(45,106,79,.1);color:var(--verde)}.fb.ko{background:rgba(192,74,59,.12);color:#8E2F23}.fb.info{background:rgba(59,79,163,.08);color:#2E3E85}
+details.formato{margin-top:18px;background:#fff;border:1px dashed var(--linea);border-radius:12px;padding:8px 14px;font-size:.86rem;color:var(--suave)}
+details.formato summary{cursor:pointer;font-weight:600}
+details.formato pre{margin-top:8px;white-space:pre-wrap;font:12.5px/1.5 Consolas,Menlo,monospace;color:var(--tinta);background:var(--fondo);padding:10px;border-radius:8px}
+.nota{font-size:.85rem;color:var(--suave);margin-top:8px}
+svg text{font-family:var(--math)}
+input.txt{font:1rem var(--math);padding:7px 10px;border:1px solid var(--linea);border-radius:10px;width:100%;background:#fff;color:var(--tinta)}
+.chip{display:inline-block;border:1px solid var(--linea);border-radius:999px;padding:3px 10px;font-size:.82rem;background:#fff;cursor:pointer;margin:2px}
+.chip.on{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+
+/* Incrustada en los apuntes (caja :::visual) */
+.embed body{background:transparent;background-image:none}
+.embed header.top,.embed details.formato{display:none}
+.embed .page{max-width:none;padding:2px 2px 10px}
+.embed .card{box-shadow:none}
+
+.lienzo{width:100%;height:auto;display:block;background:#fff;border-radius:12px;touch-action:none;user-select:none}
+.asa{cursor:grab}
+.ec{font-family:var(--math);font-size:1.35rem;line-height:1.7}
+.ec .no{color:var(--coral)}
+.paso{font-size:.95rem;margin:8px 0 10px;min-height:3em}
+</style></head><body>
+<div class="page">
+<header class="top"><h1>Geometría que se mueve</h1>
+<p>Figuras que se pueden <b>arrastrar</b> (con el dedo en la pizarra) para que la relación se vea cumplirse en todos los casos, y demostraciones <b>animadas</b> paso a paso.</p></header>
+<div class="tabs" id="modos"></div>
+<div id="vista"></div>
+<details class="formato"><summary>Cómo se definiría (formato de texto para la IA)</summary><pre>## pitágoras · Catetos que se arrastran
+catetos: 3 4
+ángulo: 90        (deslizador de 60° a 120°: solo con 90° se cumple)
+pregunta: Si los catetos miden 6 y 8, ¿cuánto mide la hipotenusa? | 10 | 14 | 48 | 7
+
+## tales · Tres paralelas
+puntos: 2 5 8.5
+problema: AB = 2, BC = 3 y A'B' = 3. ¿Cuánto mide B'C'? = 4,5
+
+(Cada escena es un motor propio —Pitágoras, Tales, ángulos, áreas, semejanza…— y el texto solo da los datos.)</pre></details>
+</div>
+<script>/* Modo incrustado: la caja :::visual de los apuntes pasa #{"vista":…,"texto":…,"id":…} */
+var EMBED=null;try{if(location.hash.length>2)EMBED=JSON.parse(decodeURIComponent(location.hash.slice(1)))}catch(e){}
+function cfg(k){if(!EMBED||!EMBED.texto)return null;var m=EMBED.texto.match(new RegExp('^\\s*(?:'+k+')\\s*:\\s*(.+)$','im'));return m?m[1].trim():null}
+function lista(k){var v=cfg(k);return v?v.split(/\s*[;|]\s*/).filter(Boolean):null}
+if(EMBED){document.documentElement.classList.add('embed');
+  var avisaAltura=function(){try{parent.postMessage({visAltura:Math.ceil(document.body.getBoundingClientRect().height),id:EMBED.id},'*')}catch(e){}};
+  addEventListener('load',function(){avisaAltura();if(window.ResizeObserver)new ResizeObserver(avisaAltura).observe(document.body);setTimeout(avisaAltura,600)});}
+var NS='http://www.w3.org/2000/svg';
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function S(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function fmt(n,d){if(d==null)d=2;var r=Math.round(n*Math.pow(10,d))/Math.pow(10,d);if(Object.is(r,-0))r=0;return String(r).replace('.',',').replace('-','−')}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function lerp(a,b,t){return a+(b-a)*t}
+function anima(ms,fn,fin){var t0=performance.now();function f(t){var k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;fn(e);if(k<1)requestAnimationFrame(f);else if(fin)fin()}requestAnimationFrame(f)}
+function $(s,r){return (r||document).querySelector(s)}
+function tabs(cont,nombres,alCambiar,claves){if(EMBED&&claves&&claves.indexOf(EMBED.vista)>=0){cont.style.display='none';alCambiar(claves.indexOf(EMBED.vista));return}cont.innerHTML='';nombres.forEach(function(n,i){var b=el('button',i?'':'on',n);b.onclick=function(){cont.querySelectorAll('button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');alCambiar(i)};cont.appendChild(b)});alCambiar(0)}
+function frac(n,d){var g=function(a,b){return b?g(b,a%b):Math.abs(a)};var k=g(n,d)||1;n/=k;d/=k;if(d<0){n=-n;d=-d}return d===1?fmt(n):fmt(n)+'/'+d}
+
+function arrastra(svg,asa,mover){
+  asa.addEventListener('pointerdown',function(e){e.preventDefault();asa.setPointerCapture(e.pointerId);
+    var pt=svg.createSVGPoint();
+    function mv(ev){pt.x=ev.clientX;pt.y=ev.clientY;var p=pt.matrixTransform(svg.getScreenCTM().inverse());mover(p.x,p.y)}
+    function up(){asa.removeEventListener('pointermove',mv);asa.removeEventListener('pointerup',up)}
+    asa.addEventListener('pointermove',mv);asa.addEventListener('pointerup',up)});
+}
+function poly(pts){return pts.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' ')}
+/* ===================== PITÁGORAS ===================== */
+function vistaPitagoras(){
+  var v=$('#vista');v.innerHTML='';var g=el('div','grid2');v.appendChild(g);
+  var iz=el('div','card'),de=el('div','card');g.appendChild(iz);g.appendChild(de);
+  var svg=S('svg',{class:'lienzo',viewBox:'0 0 600 560'},iz);
+  de.innerHTML='<div class="lbl" style="margin-top:0">Arrastra los puntos A y B</div><div class="ec" id="ec"></div>'+
+   '<div class="lbl">Ángulo en C</div><div class="slider"><span>C</span><input type="range" id="ang" min="60" max="120" step="1" value="90"><output id="oang">90°</output></div>'+
+   '<div class="nota">Cámbialo: el teorema solo se cumple si el ángulo es recto.</div>'+
+   '<div class="lbl">Cuadrícula</div><span class="chip on" id="cuad">Ver cuadraditos</span>'+
+   '<div class="lbl">🤔 Predecir</div><div id="pred"></div>';
+  var U=34,C=[230,330],st={a:3,b:4,ang:90},grid=true;
+  function dib(){
+    svg.innerHTML='';
+    var th=st.ang*Math.PI/180,A=[C[0]+st.b*U,C[1]],B=[C[0]+st.a*U*Math.cos(th),C[1]-st.a*U*Math.sin(th)];
+    var cen=[(A[0]+B[0]+C[0])/3,(A[1]+B[1]+C[1])/3];
+    function cuadrado(P,Q,col,lab){
+      var dx=Q[0]-P[0],dy=Q[1]-P[1],L=Math.hypot(dx,dy),n=[dy/L,-dx/L];
+      var mid=[(P[0]+Q[0])/2,(P[1]+Q[1])/2];if((cen[0]-mid[0])*n[0]+(cen[1]-mid[1])*n[1]>0)n=[-n[0],-n[1]];
+      var R=[Q[0]+n[0]*L,Q[1]+n[1]*L],T=[P[0]+n[0]*L,P[1]+n[1]*L];
+      S('polygon',{points:poly([P,Q,R,T]),fill:col,'fill-opacity':.14,stroke:col,'stroke-width':2},svg);
+      if(grid){var k=Math.floor(L/U+1e-6),u=[dx/L,dy/L];for(var i=1;i<=k;i++){if(Math.abs(i*U-L)<1)continue;
+        S('line',{x1:P[0]+u[0]*i*U,y1:P[1]+u[1]*i*U,x2:T[0]+u[0]*i*U,y2:T[1]+u[1]*i*U,stroke:col,'stroke-opacity':.3},svg);
+        S('line',{x1:P[0]+n[0]*i*U,y1:P[1]+n[1]*i*U,x2:Q[0]+n[0]*i*U,y2:Q[1]+n[1]*i*U,stroke:col,'stroke-opacity':.3},svg)}}
+      var c=[(P[0]+R[0])/2,(P[1]+R[1])/2],t=S('text',{x:c[0],y:c[1]+8,'text-anchor':'middle','font-size':22,fill:col,'font-weight':600},svg);t.textContent=lab;
+      return L/U;
+    }
+    var a=cuadrado(C,B,'#2D6A4F','a²'),b=cuadrado(C,A,'#9A5B25','b²'),c=cuadrado(A,B,'#3B4FA3','c²');
+    S('polygon',{points:poly([A,B,C]),fill:'#fff',stroke:'#26231F','stroke-width':2.5},svg);
+    if(st.ang===90){S('polyline',{points:poly([[C[0]+14,C[1]],[C[0]+14,C[1]-14],[C[0],C[1]-14]]),fill:'none',stroke:'#26231F','stroke-width':1.5},svg)}
+    else S('path',{d:'M'+(C[0]+22)+' '+C[1]+' A22 22 0 0 0 '+(C[0]+22*Math.cos(th))+' '+(C[1]-22*Math.sin(th)),fill:'none',stroke:'#C04A3B','stroke-width':2},svg);
+    [['A',A,'b'],['B',B,'a']].forEach(function(x){
+      var h=S('circle',{cx:x[1][0],cy:x[1][1],r:11,fill:'#26231F',class:'asa'},svg);
+      S('text',{x:x[1][0]+(x[0]==='A'?16:-26),y:x[1][1]+(x[0]==='A'?24:-6),'font-size':18,'font-style':'italic'},svg).textContent=x[0];
+      arrastra(svg,h,function(px,py){
+        if(x[0]==='A'){st.b=clamp(Math.round((px-C[0])/U*2)/2,1,8)}
+        else{var d=Math.hypot(px-C[0],py-C[1]);st.a=clamp(Math.round(d/U*2)/2,1,8)}dib()})});
+    S('text',{x:C[0]-22,y:C[1]+22,'font-size':18,'font-style':'italic'},svg).textContent='C';
+    var a2=a*a,b2=b*b,c2=c*c,iguales=Math.abs(a2+b2-c2)<0.05;
+    $('#ec').innerHTML='a = '+fmt(a)+' &nbsp; b = '+fmt(b)+' &nbsp; c = '+fmt(c)+'<br>a² + b² = '+fmt(a2)+' + '+fmt(b2)+' = '+fmt(a2+b2)+'<br>c² = '+fmt(c2)+
+      '<br>'+(iguales?'<b style="color:var(--verde)">a² + b² = c² ✓</b>':'<b class="no">a² + b² '+(a2+b2>c2?'&gt;':'&lt;')+' c²</b> <span class="nota">(el ángulo no es recto)</span>');
+  }
+  $('#ang').oninput=function(){st.ang=+this.value;$('#oang').textContent=st.ang+'°';dib()};
+  $('#cuad').onclick=function(){grid=!grid;this.classList.toggle('on');dib()};
+  var pr=$('#pred');pr.innerHTML='<div style="font-weight:600;margin-bottom:8px">Si los catetos miden 6 y 8, ¿cuánto mide la hipotenusa?</div>';
+  var os=el('div','opts');['10','14','48','7'].forEach(function(o,i){var b=el('button','opt',o);b.onclick=function(){
+    os.querySelectorAll('.opt').forEach(function(x){x.disabled=true});
+    st.a=6;st.b=8;st.ang=90;$('#ang').value=90;$('#oang').textContent='90°';U=26;dib();
+    b.classList.add(i===0?'bien':'mal');if(i)os.firstChild.classList.add('bien');
+    pr.appendChild(el('div','fb '+(i?'ko':'ok'),(i?'No. ':'¡Eso es! ')+'6² + 8² = 36 + 64 = 100, y √100 = 10.'+(i===1?' (6 + 8 sumaría los lados, no las áreas.)':i===2?' (48 es el área de… nada: 6·8.)':'')))};os.appendChild(b)});
+  pr.appendChild(os);
+  dib();
+}
+/* ===================== DEMOSTRACIÓN ===================== */
+function vistaDemo(){
+  var v=$('#vista');v.innerHTML='';var g=el('div','grid2');v.appendChild(g);
+  var iz=el('div','card'),de=el('div','card');g.appendChild(iz);g.appendChild(de);
+  var svg=S('svg',{class:'lienzo',viewBox:'0 0 560 520'},iz);
+  de.innerHTML='<div class="lbl" style="margin-top:0">Catetos</div>'+
+    '<div class="slider"><span>a</span><input type="range" id="da" min="1" max="6" step="1" value="3"><output id="oa">3</output></div>'+
+    '<div class="slider"><span>b</span><input type="range" id="db" min="1" max="6" step="1" value="4"><output id="ob">4</output></div>'+
+    '<div class="lbl">Paso a paso</div><div class="paso" id="paso"></div><div class="btns"><button class="btn" id="at">‹ Atrás</button><button class="btn pri" id="sg">Siguiente ›</button></div>';
+  var paso=0,k=0;
+  var TX=['Un cuadrado de lado a + b con cuatro triángulos rectángulos iguales (catetos a y b). Lo que queda en medio es un cuadrado de lado c: <b>c²</b>.',
+    'Movemos los triángulos sin cambiar su tamaño. El cuadrado grande es el mismo y los triángulos ocupan lo mismo…',
+    '…así que lo que queda libre también mide lo mismo: ahora son dos cuadrados, <b>a² + b²</b>. Por tanto, <b>a² + b² = c²</b>.'];
+  function dib(){
+    if(!$('#da'))return;
+    var a=+$('#da').value,b=+$('#db').value;$('#oa').textContent=a;$('#ob').textContent=b;var s=a+b,U=420/s,O=[70,50];
+    var P=function(p){return [O[0]+p[0]*U,O[1]+p[1]*U]};
+    var T1=[[[0,0],[a,0],[0,b]],[[a,a],[a,0],[s,a]]],T2=[[[a,0],[s,0],[s,a]],[[a,0],[s,0],[s,a]]],
+        T3=[[[s,a],[s,s],[b,s]],[[0,a],[0,s],[a,s]]],T4=[[[b,s],[0,s],[0,b]],[[a,s],[a,a],[0,a]]];
+    svg.innerHTML='';
+    S('rect',{x:O[0],y:O[1],width:s*U,height:s*U,fill:'#fff',stroke:'#26231F','stroke-width':2},svg);
+    var c2=S('polygon',{points:poly([[a,0],[s,a],[b,s],[0,b]].map(P)),fill:'#3B4FA3','fill-opacity':.22*(1-k),stroke:'#3B4FA3','stroke-opacity':1-k,'stroke-width':2},svg);
+    S('rect',{x:P([0,0])[0],y:P([0,0])[1],width:a*U,height:a*U,fill:'#2D6A4F','fill-opacity':.22*k,stroke:'#2D6A4F','stroke-opacity':k,'stroke-width':2},svg);
+    S('rect',{x:P([a,a])[0],y:P([a,a])[1],width:b*U,height:b*U,fill:'#9A5B25','fill-opacity':.22*k,stroke:'#9A5B25','stroke-opacity':k,'stroke-width':2},svg);
+    var lab=function(p,t,col,op){var q=P(p);var e=S('text',{x:q[0],y:q[1]+9,'text-anchor':'middle','font-size':26,fill:col,'font-weight':600,opacity:op},svg);e.textContent=t};
+    lab([s/2,s/2],'c²','#3B4FA3',1-k);lab([a/2,a/2],'a²','#2D6A4F',k);lab([a+b/2,a+b/2],'b²','#9A5B25',k);
+    [T1,T2,T3,T4].forEach(function(T){var pts=T[0].map(function(p,i){return P([lerp(p[0],T[1][i][0],k),lerp(p[1],T[1][i][1],k)])});
+      S('polygon',{points:poly(pts),fill:'#F3EFE6',stroke:'#645E55','stroke-width':1.5},svg)});
+    $('#paso').innerHTML='<b>'+(paso+1)+'/3.</b> '+TX[paso];
+    $('#at').disabled=paso===0;$('#sg').disabled=paso===2;
+  }
+  $('#sg').onclick=function(){paso++;if(paso===1)anima(1600,function(t){k=t;dib()});else dib()};
+  $('#at').onclick=function(){paso--;if(paso===0){var k0=k;anima(900,function(t){k=k0*(1-t);dib()})}else dib()};
+  $('#da').oninput=$('#db').oninput=dib;
+  dib();
+}
+/* ===================== TALES ===================== */
+function vistaTales(){
+  var v=$('#vista');v.innerHTML='';var g=el('div','grid2');v.appendChild(g);
+  var iz=el('div','card'),de=el('div','card');g.appendChild(iz);g.appendChild(de);
+  var svg=S('svg',{class:'lienzo',viewBox:'0 0 620 460'},iz);
+  de.innerHTML='<div class="lbl" style="margin-top:0">Arrastra A, B y C · gira las rectas</div>'+
+   '<div class="slider"><span>∠</span><input type="range" id="al" min="15" max="60" value="32"><output id="oal"></output></div>'+
+   '<div class="slider"><span>∥</span><input type="range" id="be" min="70" max="150" value="110"><output id="obe"></output></div>'+
+   '<div class="ec" id="ec"></div><div class="lbl">Problema</div><div id="prob"></div>';
+  var O=[40,400],U=55,st={t:[2,4.5,8.5],al:32,be:110};
+  function dib(){
+    svg.innerHTML='';
+    var al=st.al*Math.PI/180,be=st.be*Math.PI/180,d1=[1,0],d2=[Math.cos(al),-Math.sin(al)],p=[Math.cos(be),-Math.sin(be)];
+    S('line',{x1:O[0],y1:O[1],x2:O[0]+11*U,y2:O[1],stroke:'#26231F','stroke-width':1.6},svg);
+    S('line',{x1:O[0],y1:O[1],x2:O[0]+d2[0]*12*U,y2:O[1]+d2[1]*12*U,stroke:'#26231F','stroke-width':1.6},svg);
+    S('text',{x:O[0]-22,y:O[1]+6,'font-size':18,'font-style':'italic'},svg).textContent='O';
+    var cols=['#3B4FA3','#2D6A4F','#9A5B25'],P1=[],P2=[];
+    st.t.forEach(function(t,i){
+      var A=[O[0]+t*U,O[1]];
+      // A + u·p = O + s·d2
+      var det=p[0]*(-d2[1])-p[1]*(-d2[0]),rx=O[0]-A[0],ry=O[1]-A[1];
+      var u=(rx*(-d2[1])-ry*(-d2[0]))/det,s=(p[0]*ry-p[1]*rx)/det;
+      var B=[A[0]+u*p[0],A[1]+u*p[1]];P1.push(t);P2.push(s/U);
+      S('line',{x1:A[0]-p[0]*60,y1:A[1]-p[1]*60,x2:B[0]+p[0]*60,y2:B[1]+p[1]*60,stroke:cols[i],'stroke-width':2,'stroke-opacity':.75},svg);
+      var nom='ABC'[i];
+      S('text',{x:A[0]-4,y:A[1]+26,'font-size':17,'font-style':'italic',fill:cols[i]},svg).textContent=nom;
+      S('text',{x:B[0]-22,y:B[1]-6,'font-size':17,'font-style':'italic',fill:cols[i]},svg).textContent=nom+"'";
+      S('circle',{cx:B[0],cy:B[1],r:5,fill:cols[i]},svg);
+      var h=S('circle',{cx:A[0],cy:A[1],r:11,fill:cols[i],class:'asa'},svg);
+      arrastra(svg,h,function(px){var nt=clamp(Math.round((px-O[0])/U*2)/2,.5,10.5);var o=st.t.slice();o[i]=nt;o.sort(function(x,y){return x-y});if(new Set(o).size===3){st.t=o;dib()}});
+    });
+    var ab=P1[1]-P1[0],bc=P1[2]-P1[1],ab2=P2[1]-P2[0],bc2=P2[2]-P2[1];
+    $('#oal').textContent=st.al+'°';$('#obe').textContent=st.be+'°';
+    $('#ec').innerHTML='AB = '+fmt(ab)+' &nbsp; BC = '+fmt(bc)+'<br>A′B′ = '+fmt(ab2)+' &nbsp; B′C′ = '+fmt(bc2)+
+      '<br><span style="color:var(--azul)">AB/BC = '+fmt(ab/bc,3)+'</span> &nbsp; <span style="color:var(--verde)">A′B′/B′C′ = '+fmt(ab2/bc2,3)+'</span>'+
+      '<div class="nota">Mueve lo que quieras: las dos razones siempre coinciden. Si las rectas son paralelas, los segmentos son proporcionales.</div>';
+  }
+  $('#al').oninput=function(){st.al=+this.value;dib()};$('#be').oninput=function(){st.be=+this.value;dib()};
+  var pr=$('#prob');pr.innerHTML='<div style="font-weight:600">AB = 2, BC = 3 y A′B′ = 3. ¿Cuánto mide B′C′?</div><div style="display:flex;gap:8px;margin-top:8px"><input class="txt" id="resp" placeholder="Tu respuesta" style="max-width:140px"><button class="btn pri" id="comp">Comprobar</button></div>';
+  $('#comp').onclick=function(){var r=parseFloat($('#resp').value.replace(',','.')),ok=Math.abs(r-4.5)<.01;
+    var f=pr.querySelector('.fb');if(f)f.remove();
+    pr.appendChild(el('div','fb '+(ok?'ok':'ko'),ok?'¡Eso es! 2/3 = 3/B′C′ → B′C′ = 3·3/2 = 4,5.':'No. Las razones son iguales: AB/BC = A′B′/B′C′ → 2/3 = 3/B′C′.'));
+    if(ok){st.t=[2,4,7];dib()}};
+  dib();
+}
+tabs($('#modos'),['Pitágoras','Demostración de Pitágoras','Teorema de Tales'],function(i){[vistaPitagoras,vistaDemo,vistaTales][i]()},['pitagoras','demostracion','tales']);
+</script></body></html>

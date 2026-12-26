@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 523.2 161.6" width="523.2" height="161.6">
+<rect width="100%" height="100%" fill="#fff"/>
+<polygon points="24.8,120.8 140.0,120.8 140.0,56.8 24.8,56.8" fill="#1c5fb822" stroke="#1c5fb8" stroke-width="2"/>
+<text x="82.4" y="137.6" font-size="13" font-family="sans-serif" fill="#222" text-anchor="middle">b</text>
+<text x="148.0" y="92.8" font-size="13" font-family="sans-serif" fill="#222" text-anchor="middle">a</text>
+<text x="82.4" y="92.8" font-size="12" font-family="sans-serif" fill="#1c5fb8" text-anchor="middle">A = b·a</text>
+<polygon points="178.4,120.8 287.2,120.8 213.6,44.0" fill="#1c5fb822" stroke="#1c5fb8" stroke-width="2"/>
+<line x1="213.6" y1="120.8" x2="213.6" y2="44.0" stroke="#d9480f" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="232.8" y="137.6" font-size="13" font-family="sans-serif" fill="#222" text-anchor="middle">b</text>
+<text x="221.6" y="96.0" font-size="13" font-family="sans-serif" fill="#d9480f" text-anchor="middle">h</text>
+<text x="236.0" y="28.8" font-size="12" font-family="sans-serif" fill="#1c5fb8" text-anchor="middle">A = b·h : 2</text>
+<polygon points="312.8,120.8 408.8,120.8 386.4,56.8 338.4,56.8" fill="#1c5fb822" stroke="#1c5fb8" stroke-width="2"/>
+<line x1="338.4" y1="120.8" x2="338.4" y2="56.8" stroke="#d9480f" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="360.8" y="137.6" font-size="13" font-family="sans-serif" fill="#222" text-anchor="middle">B</text>
+<text x="362.4" y="51.2" font-size="13" font-family="sans-serif" fill="#222" text-anchor="middle">b</text>
+<text x="346.4" y="96.0" font-size="13" font-family="sans-serif" fill="#d9480f" text-anchor="middle">h</text>
+<text x="364.0" y="28.8" font-size="12" font-family="sans-serif" fill="#1c5fb8" text-anchor="middle">A = (B+b)·h : 2</text>
+<circle cx="469.6" cy="85.6" r="35.2" fill="none" stroke="#1c5fb8" stroke-width="2"/>
+<line x1="469.6" y1="85.6" x2="504.8" y2="85.6" stroke="#d9480f" stroke-width="2"/>
+<text x="485.6" y="81.6" font-size="13" font-family="sans-serif" fill="#d9480f" text-anchor="middle">r</text>
+<text x="469.6" y="28.8" font-size="12" font-family="sans-serif" fill="#1c5fb8" text-anchor="middle">A = π·r²</text>
+</svg>

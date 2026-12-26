@@ -1,0 +1,48 @@
+# Workflow del repositorio PÚBLICO jaraseg86-debug.github.io (lo copia ahí .github/workflows/espejo-github.yml
+# del repositorio privado mates-jaras: no lo edites en el público, se sobrescribe).
+#
+# Publica el espejo con una copia de las pizarras y el registro de clase de Cloudflare:
+#   · cada vez que llega la web nueva (push desde mates-jaras),
+#   · nada más guardar algo en /profe/tablon, /profe/pizarra o en el registro (Cloudflare lo avisa: functions/profe/_middleware.js),
+#   · y, por si acaso, cada 5 minutos en horario de clase (lunes a viernes, 7:00–16:00 en invierno, 8:00–17:00 en verano).
+# Si nada ha cambiado desde la última vez, no vuelve a publicar.
+# En un repositorio público, GitHub Actions no gasta minutos: es gratis.
+
+name: Copia en vivo
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '*/5 6-14 * * 1-5'
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: vivo
+  cancel-in-progress: false   # una en marcha y, como mucho, otra esperando (la más reciente): nunca se pierde lo último
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Esperar un poco (si lo avisa Cloudflare, para recoger también lo que se escriba justo después)
+        if: github.event_name == 'workflow_dispatch'
+        run: sleep 15
+      - name: Copiar pizarras y registro de Cloudflare
+        id: copia
+        run: python3 .github/copiar-vivo.py
+      - name: Preparar
+        if: steps.copia.outputs.cambia == 'si' || github.event_name == 'push'
+        run: rm -rf .github
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.copia.outputs.cambia == 'si' || github.event_name == 'push'
+        with:
+          path: .
+      - id: publicar
+        if: steps.copia.outputs.cambia == 'si' || github.event_name == 'push'
+        uses: actions/deploy-pages@v4

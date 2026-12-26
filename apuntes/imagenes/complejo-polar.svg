@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 276 240" width="276" height="240">
+<rect width="100%" height="100%" fill="#fff"/>
+<line x1="30" y1="228" x2="30" y2="12" stroke="#ddd" stroke-width="1"/>
+<line x1="66" y1="228" x2="66" y2="12" stroke="#ddd" stroke-width="1"/>
+<line x1="102" y1="228" x2="102" y2="12" stroke="#ddd" stroke-width="1"/>
+<line x1="138" y1="228" x2="138" y2="12" stroke="#ddd" stroke-width="1"/>
+<line x1="174" y1="228" x2="174" y2="12" stroke="#ddd" stroke-width="1"/>
+<line x1="210" y1="228" x2="210" y2="12" stroke="#ddd" stroke-width="1"/>
+<line x1="246" y1="228" x2="246" y2="12" stroke="#ddd" stroke-width="1"/>
+<line x1="12" y1="210" x2="264" y2="210" stroke="#ddd" stroke-width="1"/>
+<line x1="12" y1="174" x2="264" y2="174" stroke="#ddd" stroke-width="1"/>
+<line x1="12" y1="138" x2="264" y2="138" stroke="#ddd" stroke-width="1"/>
+<line x1="12" y1="102" x2="264" y2="102" stroke="#ddd" stroke-width="1"/>
+<line x1="12" y1="66" x2="264" y2="66" stroke="#ddd" stroke-width="1"/>
+<line x1="12" y1="30" x2="264" y2="30" stroke="#ddd" stroke-width="1"/>
+<line x1="12" y1="174" x2="264" y2="174" stroke="#444" stroke-width="1.6"/>
+<line x1="66" y1="228" x2="66" y2="12" stroke="#444" stroke-width="1.6"/>
+<text x="253.2" y="169.0" font-size="13" font-family="sans-serif" fill="#444" text-anchor="middle">x</text>
+<text x="76.8" y="28.6" font-size="13" font-family="sans-serif" fill="#444" text-anchor="middle">y</text>
+<line x1="66.0" y1="174.0" x2="210.0" y2="66.0" stroke="#1c5fb8" stroke-width="2.4"/>
+<polygon points="205.0,74.6 200.3,68.4 210.0,66.0" fill="#1c5fb8"/>
+<circle cx="210.0" cy="66.0" r="4" fill="#d9480f" stroke="#d9480f" stroke-width="1.8"/>
+<text x="235.2" y="57.4" font-size="13" font-family="sans-serif" fill="#d9480f" text-anchor="middle">4 + 3i</text>
+<line x1="210.0" y1="174.0" x2="210.0" y2="66.0" stroke="#888" stroke-width="1.3" stroke-dasharray="5 4"/>
+<line x1="66.0" y1="66.0" x2="210.0" y2="66.0" stroke="#888" stroke-width="1.3" stroke-dasharray="5 4"/>
+<text x="130.8" y="115.0" font-size="15" font-family="sans-serif" fill="#1c5fb8" text-anchor="middle">r</text>
+<text x="103.8" y="166.5" font-size="15" font-family="sans-serif" fill="#2b8a3e" text-anchor="middle">α</text>
+<text x="210.0" y="194.2" font-size="13" font-family="sans-serif" fill="#222" text-anchor="middle">a</text>
+<text x="51.6" y="70.0" font-size="13" font-family="sans-serif" fill="#222" text-anchor="middle">b</text>
+</svg>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La recta numérica</title>
+<style>:root{--papel:#fff;--fondo:#FAF9F6;--linea:#E7E3D9;--tinta:#26231F;--suave:#645E55;--tenue:#9E9689;
+--azul:#3B4FA3;--verde:#2D6A4F;--ocre:#9A5B25;--coral:#C04A3B;--morado:#7A4FA3;--turq:#1F7A80;
+--math:'Cambria','Cambria Math',Georgia,serif;--ui:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--ui);background:var(--fondo);color:var(--tinta);line-height:1.5;-webkit-font-smoothing:antialiased;
+background-image:radial-gradient(rgba(100,94,85,.07) 1px,transparent 1px);background-size:24px 24px}
+.page{max-width:1080px;margin:0 auto;padding:22px 18px 60px}
+header.top{margin-bottom:16px}
+header.top h1{font-family:var(--math);font-size:clamp(1.4rem,3vw,1.9rem);font-weight:600;letter-spacing:-.02em}
+header.top p{color:var(--suave);font-size:.92rem;max-width:760px}
+.tabs{display:inline-flex;flex-wrap:wrap;background:rgba(38,35,31,.06);border-radius:999px;padding:3px;margin:10px 0 14px}
+.tabs button{border:none;background:transparent;padding:7px 15px;border-radius:999px;font:600 .88rem var(--ui);color:var(--suave);cursor:pointer}
+.tabs button.on{background:#fff;color:var(--tinta);box-shadow:0 2px 8px rgba(38,35,31,.1)}
+.card{background:var(--papel);border:1px solid var(--linea);border-radius:16px;box-shadow:0 8px 26px rgba(38,35,31,.05);padding:16px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:820px){html:not(.embed) .grid2{grid-template-columns:1fr}}
+@media(max-width:640px){.embed .grid2{grid-template-columns:1fr}}
+.btn{border:1px solid var(--linea);background:#fff;color:var(--tinta);padding:7px 13px;border-radius:10px;font:600 .86rem var(--ui);cursor:pointer}
+.btn:hover{border-color:var(--suave)}
+.btn.pri{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+.btn:disabled{opacity:.4;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.lbl{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--tenue);margin:12px 0 5px}
+.slider{display:grid;grid-template-columns:28px 1fr 56px;gap:8px;align-items:center;margin:6px 0;font-family:var(--math);font-size:1.05rem}
+.slider input{width:100%;accent-color:var(--tinta)}
+.slider output{text-align:right;font-variant-numeric:tabular-nums}
+.math{font-family:var(--math)}
+.big{font-family:var(--math);font-size:1.6rem}
+.opts{display:flex;flex-direction:column;gap:7px}
+.opt{text-align:left;border:1px solid var(--linea);background:#fff;border-radius:12px;padding:8px 12px;font:500 .93rem var(--ui);color:var(--tinta);cursor:pointer}
+.opt:hover{border-color:var(--suave)}
+.opt.bien{border-color:var(--verde);background:rgba(45,106,79,.08)}
+.opt.mal{border-color:var(--coral);opacity:.55;text-decoration:line-through}
+.fb{margin-top:10px;font-size:.9rem;padding:8px 12px;border-radius:10px}
+.fb.ok{background:rgba(45,106,79,.1);color:var(--verde)}.fb.ko{background:rgba(192,74,59,.12);color:#8E2F23}.fb.info{background:rgba(59,79,163,.08);color:#2E3E85}
+details.formato{margin-top:18px;background:#fff;border:1px dashed var(--linea);border-radius:12px;padding:8px 14px;font-size:.86rem;color:var(--suave)}
+details.formato summary{cursor:pointer;font-weight:600}
+details.formato pre{margin-top:8px;white-space:pre-wrap;font:12.5px/1.5 Consolas,Menlo,monospace;color:var(--tinta);background:var(--fondo);padding:10px;border-radius:8px}
+.nota{font-size:.85rem;color:var(--suave);margin-top:8px}
+svg text{font-family:var(--math)}
+input.txt{font:1rem var(--math);padding:7px 10px;border:1px solid var(--linea);border-radius:10px;width:100%;background:#fff;color:var(--tinta)}
+.chip{display:inline-block;border:1px solid var(--linea);border-radius:999px;padding:3px 10px;font-size:.82rem;background:#fff;cursor:pointer;margin:2px}
+.chip.on{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+
+/* Incrustada en los apuntes (caja :::visual) */
+.embed body{background:transparent;background-image:none}
+.embed header.top,.embed details.formato{display:none}
+.embed .page{max-width:none;padding:2px 2px 10px}
+.embed .card{box-shadow:none}
+
+.lienzo{width:100%;height:auto;display:block;background:#fff;border-radius:12px}
+.res{font-family:var(--math);font-size:1.4rem;margin-top:8px;line-height:1.6}
+.not{font-family:var(--math);font-size:1.15rem;line-height:1.9}
+</style></head><body>
+<div class="page">
+<header class="top"><h1>La recta numérica</h1>
+<p>Sumar y restar enteros como <b>saltos</b>, comparar fracciones <b>partiendo la unidad</b>, ver los <b>intervalos</b> en sus tres notaciones a la vez y <b>unirlos o intersecarlos</b>.</p></header>
+<div class="tabs" id="modos"></div>
+<div id="vista"></div>
+<details class="formato"><summary>Cómo se definiría (formato de texto para la IA)</summary><pre>## saltos · Operaciones con enteros
+−3 + 5 − 7
+−2 − (−6) + 1
+
+## fracciones · ¿Cuál es mayor?
+3/4, 5/8, 2/3
+
+## intervalo · Desigualdades
+−2 &lt; x ≤ 3
+x &gt; 1
+[−1, 4) ∪ (6, +∞)
+
+## operaciones · Unión e intersección
+A: [−2, 3)
+B: x &gt; 1</pre></details>
+</div>
+<script>/* Modo incrustado: la caja :::visual de los apuntes pasa #{"vista":…,"texto":…,"id":…} */
+var EMBED=null;try{if(location.hash.length>2)EMBED=JSON.parse(decodeURIComponent(location.hash.slice(1)))}catch(e){}
+function cfg(k){if(!EMBED||!EMBED.texto)return null;var m=EMBED.texto.match(new RegExp('^\\s*(?:'+k+')\\s*:\\s*(.+)$','im'));return m?m[1].trim():null}
+function lista(k){var v=cfg(k);return v?v.split(/\s*[;|]\s*/).filter(Boolean):null}
+if(EMBED){document.documentElement.classList.add('embed');
+  var avisaAltura=function(){try{parent.postMessage({visAltura:Math.ceil(document.body.getBoundingClientRect().height),id:EMBED.id},'*')}catch(e){}};
+  addEventListener('load',function(){avisaAltura();if(window.ResizeObserver)new ResizeObserver(avisaAltura).observe(document.body);setTimeout(avisaAltura,600)});}
+var NS='http://www.w3.org/2000/svg';
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function S(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function fmt(n,d){if(d==null)d=2;var r=Math.round(n*Math.pow(10,d))/Math.pow(10,d);if(Object.is(r,-0))r=0;return String(r).replace('.',',').replace('-','−')}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function lerp(a,b,t){return a+(b-a)*t}
+function anima(ms,fn,fin){var t0=performance.now();function f(t){var k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;fn(e);if(k<1)requestAnimationFrame(f);else if(fin)fin()}requestAnimationFrame(f)}
+function $(s,r){return (r||document).querySelector(s)}
+function tabs(cont,nombres,alCambiar,claves){if(EMBED&&claves&&claves.indexOf(EMBED.vista)>=0){cont.style.display='none';alCambiar(claves.indexOf(EMBED.vista));return}cont.innerHTML='';nombres.forEach(function(n,i){var b=el('button',i?'':'on',n);b.onclick=function(){cont.querySelectorAll('button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');alCambiar(i)};cont.appendChild(b)});alCambiar(0)}
+function frac(n,d){var g=function(a,b){return b?g(b,a%b):Math.abs(a)};var k=g(n,d)||1;n/=k;d/=k;if(d<0){n=-n;d=-d}return d===1?fmt(n):fmt(n)+'/'+d}
+
+function puntas(svg){var d=S('defs',{},svg);[['v','#2D6A4F'],['r','#C04A3B']].forEach(function(c){var m=S('marker',{id:'m'+c[0],viewBox:'0 0 10 10',refX:8,refY:5,markerWidth:7,markerHeight:7,orient:'auto'},d);S('path',{d:'M0 0L10 5L0 10z',fill:c[1]},m)})}
+function num(s){return parseFloat(String(s).replace(/−/g,'-').replace(',','.'))}
+/* ===================== SALTOS ===================== */
+function parseSaltos(s){
+  s=s.replace(/−/g,'-').replace(/\s/g,'');var m=s.match(/^(-?\d+)/);if(!m)return null;
+  var ini=+m[1],i=m[0].length,pasos=[];
+  while(i<s.length){var r=s.slice(i).match(/^([+-])(\(([+-]?\d+)\)|\d+)/);if(!r)return null;
+    var v=r[3]!==undefined?+r[3]:+r[2],sig=r[1]==='+'?1:-1;pasos.push({txt:(r[1]==='-'?'−':'+')+(r[3]!==undefined?'('+(v<0?'−':'+')+Math.abs(v)+')':v),d:sig*v,doble:r[3]!==undefined});i+=r[0].length}
+  return {ini:ini,pasos:pasos};
+}
+function vistaSaltos(){
+  var v=$('#vista');v.innerHTML='';var g=el('div','grid2');v.appendChild(g);var iz=el('div','card'),de=el('div','card');g.appendChild(iz);g.appendChild(de);
+  var svg=S('svg',{class:'lienzo',viewBox:'0 0 660 300'},iz);
+  de.innerHTML='<div class="lbl" style="margin-top:0">Operación</div><input class="txt" id="op" value="'+(cfg('operaci[oó]n')||'−3 + 5 − 7')+'"><div id="ejs" style="margin-top:6px"></div>'+
+   '<div class="lbl">🤔 Antes de saltar: ¿dónde acabará?</div><div id="pred"></div><div class="btns" style="margin-top:10px"><button class="btn pri" id="go">▶ Saltar</button></div><div class="res" id="res"></div>';
+  (lista('ejemplos')||['−3 + 5 − 7','4 − 9 + 2','−2 − (−6) + 1','5 + (−8) − 3','−6 − 4 + 10']).forEach(function(e){var c=el('span','chip',e);c.onclick=function(){$('#op').value=e;prep()};$('#ejs').appendChild(c)});
+  var P,lim;
+  function eje(hasta){
+    svg.innerHTML='';puntas(svg);var a=lim[0],b=lim[1],X=function(x){return 40+(x-a)/(b-a)*580},Y=160;
+    S('line',{x1:20,x2:640,y1:Y,y2:Y,stroke:'#26231F','stroke-width':2},svg);
+    for(var x=a;x<=b;x++){S('line',{x1:X(x),x2:X(x),y1:Y-6,y2:Y+6,stroke:x===0?'#26231F':'#B9B2A6','stroke-width':x===0?2.5:1.2},svg);
+      S('text',{x:X(x),y:Y+26,'text-anchor':'middle','font-size':(b-a)>20?11:14,fill:x===0?'#26231F':'#645E55','font-weight':x===0?700:400},svg).textContent=fmt(x)}
+    S('circle',{cx:X(P.ini),cy:Y,r:8,fill:'#3B4FA3'},svg);
+    var pos=P.ini;
+    P.pasos.slice(0,hasta).forEach(function(p,k){var x1=X(pos),x2=X(pos+p.d),arr=p.d>=0,h=arr?-(40+Math.min(60,Math.abs(x2-x1)*.25)):(40+Math.min(60,Math.abs(x2-x1)*.25)),col=arr?'#2D6A4F':'#C04A3B';
+      var pa=S('path',{d:'M'+x1+' '+Y+' C'+x1+' '+(Y+h)+' '+x2+' '+(Y+h)+' '+x2+' '+Y,fill:'none',stroke:col,'stroke-width':2.5,'marker-end':'url(#m'+(arr?'v':'r')+')','stroke-dasharray':900,'stroke-dashoffset':k===hasta-1?900:0},svg);
+      if(k===hasta-1){pa.style.transition='stroke-dashoffset .7s';requestAnimationFrame(function(){requestAnimationFrame(function(){pa.style.strokeDashoffset=0})})}
+      S('text',{x:(x1+x2)/2,y:Y+h*.78+(arr?-6:16),'text-anchor':'middle','font-size':15,fill:col,'font-weight':600},svg).textContent=p.doble?p.txt+' = '+(p.d<0?'−':'+')+Math.abs(p.d):p.txt;
+      pos+=p.d});
+    if(hasta===P.pasos.length)S('circle',{cx:X(pos),cy:Y,r:9,fill:'#9A5B25',stroke:'#fff','stroke-width':2},svg);
+  }
+  function prep(){
+    P=parseSaltos($('#op').value);$('#res').textContent='';
+    if(!P){svg.innerHTML='';$('#pred').textContent='Escribe algo como −3 + 5 − 7 o 2 − (−4).';return}
+    var xs=[P.ini,0],s=P.ini;P.pasos.forEach(function(p){s+=p.d;xs.push(s)});
+    lim=[Math.min.apply(null,xs)-2,Math.max.apply(null,xs)+2];eje(0);
+    var ok=s,alt=[P.ini+P.pasos.reduce(function(t,p){return t+Math.abs(p.d)},0),-s,s+2].filter(function(x,i,a){return x!==ok&&a.indexOf(x)===i}).slice(0,2);
+    var c=$('#pred');c.innerHTML='';var os=el('div','opts');os.style.flexDirection='row';os.style.flexWrap='wrap';
+    [ok].concat(alt).sort(function(){return Math.random()-.5}).forEach(function(o){var b=el('button','opt',fmt(o));b.style.minWidth='70px';b.style.textAlign='center';b.onclick=function(){if(os.dataset.h)return;os.dataset.h=1;b.classList.add(o===ok?'bien':'mal');if(o!==ok)os.querySelectorAll('.opt').forEach(function(x){if(x.textContent===fmt(ok))x.classList.add('bien')});salta()};os.appendChild(b)});
+    c.appendChild(os);P.fin=s;
+  }
+  function salta(){var k=0;(function f(){k++;eje(k);if(k<P.pasos.length)setTimeout(f,850);else $('#res').innerHTML=$('#op').value+' = <b>'+fmt(P.fin)+'</b>'+(P.pasos.some(function(p){return p.doble})?'<div class="nota">Restar un negativo es saltar hacia la derecha: −(−6) = +6.</div>':'')})()}
+  $('#op').oninput=prep;$('#go').onclick=salta;prep();
+}
+/* ===================== FRACCIONES ===================== */
+function vistaFrac(){
+  var v=$('#vista');v.innerHTML='';var g=el('div','grid2');v.appendChild(g);var iz=el('div','card'),de=el('div','card');g.appendChild(iz);g.appendChild(de);
+  var svg=S('svg',{class:'lienzo',viewBox:'0 0 660 360'},iz);
+  de.innerHTML='<div class="lbl" style="margin-top:0">Fracciones (separadas por comas)</div><input class="txt" id="fr" value="'+(cfg('fracciones')||'3/4, 5/8, 2/3')+'"><div id="ejs" style="margin-top:6px"></div><div class="res" id="res"></div>';
+  (lista('ejemplos')||['3/4, 5/8, 2/3','1/2, 2/4, 4/8','7/4, 3/2','2/5, 3/10, 1/2','5/3, 7/6, 1']).forEach(function(e){var c=el('span','chip',e);c.onclick=function(){$('#fr').value=e;dib()};$('#ejs').appendChild(c)});
+  var COLS=['#3B4FA3','#2D6A4F','#9A5B25','#7A4FA3','#1F7A80'];
+  function dib(){
+    var fs=$('#fr').value.split(',').map(function(t){var m=t.trim().match(/^(\d+)(?:\/(\d+))?$/);return m?{n:+m[1],d:m[2]?+m[2]:1,t:t.trim()}:null}).filter(Boolean).slice(0,5);
+    svg.innerHTML='';if(!fs.length)return;
+    var mx=Math.max(1,Math.ceil(Math.max.apply(null,fs.map(function(f){return f.n/f.d})))),X=function(x){return 50+x/mx*560};
+    fs.forEach(function(f,i){var Y=50+i*62,col=COLS[i];
+      S('line',{x1:X(0),x2:X(mx),y1:Y+16,y2:Y+16,stroke:'#E7E3D9','stroke-width':16,'stroke-linecap':'butt'},svg);
+      for(var k=0;k<f.d*mx;k++){var x0=X(k/f.d),x1=X((k+1)/f.d);
+        S('rect',{x:x0+1,y:Y+8,width:x1-x0-2,height:16,rx:3,fill:col,'fill-opacity':k<f.n?.75:.08,stroke:col,'stroke-opacity':.35},svg)}
+      S('text',{x:X(f.n/f.d),y:Y,'text-anchor':'middle','font-size':16,fill:col,'font-weight':700},svg).textContent=f.t;
+      S('line',{x1:X(f.n/f.d),x2:X(f.n/f.d),y1:Y+4,y2:300,stroke:col,'stroke-width':1.5,'stroke-dasharray':'4 4'},svg)});
+    var Y=300;S('line',{x1:30,x2:630,y1:Y,y2:Y,stroke:'#26231F','stroke-width':2},svg);
+    for(var u=0;u<=mx;u++){S('line',{x1:X(u),x2:X(u),y1:Y-8,y2:Y+8,stroke:'#26231F','stroke-width':2},svg);S('text',{x:X(u),y:Y+28,'text-anchor':'middle','font-size':16},svg).textContent=u}
+    fs.forEach(function(f,i){S('circle',{cx:X(f.n/f.d),cy:Y,r:7,fill:COLS[i],stroke:'#fff','stroke-width':2},svg)});
+    var ord=fs.slice().sort(function(a,b){return a.n/a.d-b.n/b.d});
+    var txt=ord.map(function(f,i){var s=f.t;if(i&&Math.abs(f.n/f.d-ord[i-1].n/ord[i-1].d)<1e-12)return ' = '+s;return (i?' &lt; ':'')+s}).join('');
+    $('#res').innerHTML=txt+'<div class="nota" style="font-family:var(--ui)">'+fs.map(function(f){var q=Math.floor(f.n/f.d),r=f.n%f.d;return f.t+' = '+fmt(f.n/f.d,3)+(f.n>f.d&&r?' = '+q+' y '+r+'/'+f.d:'')}).join(' · ')+'</div>';
+  }
+  $('#fr').oninput=dib;dib();
+}
+/* ===================== INTERVALOS ===================== */
+function parseIntervalos(s){
+  s=s.replace(/−/g,'-').replace(/\s/g,'').replace(/<=/g,'≤').replace(/>=/g,'≥').replace(/infinito|inf/gi,'∞');
+  var partes=s.split(/∪|U/),out=[];
+  for(var i=0;i<partes.length;i++){var p=partes[i],m;
+    if((m=p.match(/^([\[(])([+-]?(?:\d+(?:[.,]\d+)?|∞)),([+-]?(?:\d+(?:[.,]\d+)?|∞))([\])])$/))){
+      out.push({a:/∞/.test(m[2])?-Infinity:num(m[2]),b:/∞/.test(m[3])?Infinity:num(m[3]),ca:m[1]==='[',cb:m[4]===']'})}
+    else if((m=p.match(/^(-?\d+(?:[.,]\d+)?)([<≤])x([<≤])(-?\d+(?:[.,]\d+)?)$/)))out.push({a:num(m[1]),b:num(m[4]),ca:m[2]==='≤',cb:m[3]==='≤'});
+    else if((m=p.match(/^x([<>≤≥])(-?\d+(?:[.,]\d+)?)$/))){var c=num(m[2]);out.push(m[1]==='<'||m[1]==='≤'?{a:-Infinity,b:c,ca:false,cb:m[1]==='≤'}:{a:c,b:Infinity,ca:m[1]==='≥',cb:false})}
+    else return null}
+  return out;
+}
+function vistaInt(){
+  var v=$('#vista');v.innerHTML='';var g=el('div','grid2');v.appendChild(g);var iz=el('div','card'),de=el('div','card');g.appendChild(iz);g.appendChild(de);
+  var svg=S('svg',{class:'lienzo',viewBox:'0 0 660 200'},iz);
+  de.innerHTML='<div class="lbl" style="margin-top:0">Escribe un intervalo o una desigualdad</div><input class="txt" id="iv" value="'+(cfg('intervalo')||'−2 &lt; x ≤ 3')+'"><div id="ejs" style="margin-top:6px"></div><div class="not" id="not"></div>';
+  (lista('ejemplos')||['−2 < x ≤ 3','x > 1','x ≤ −1','[0, 5)','(−∞, −2] ∪ (3, +∞)','[−4, −1) ∪ [2, 4]']).forEach(function(e){var c=el('span','chip',e);c.onclick=function(){$('#iv').value=e;dib()};$('#ejs').appendChild(c)});
+  var f=function(x){return x===Infinity?'+∞':x===-Infinity?'−∞':fmt(x)};
+  function dib(){
+    var I=parseIntervalos($('#iv').value);svg.innerHTML='';
+    if(!I){$('#not').innerHTML='<span class="nota">Prueba con: [−2, 3), −2 &lt; x ≤ 3, x &gt; 1 o (−∞, 2] ∪ (4, +∞)</span>';return}
+    var fin=[0];I.forEach(function(i){if(isFinite(i.a))fin.push(i.a);if(isFinite(i.b))fin.push(i.b)});
+    var a=Math.floor(Math.min.apply(null,fin))-2,b=Math.ceil(Math.max.apply(null,fin))+2,X=function(x){return 40+(clamp(x,a-.6,b+.6)-a)/(b-a)*580},Y=110;
+    I.forEach(function(i){S('rect',{x:X(i.a),y:Y-14,width:X(i.b)-X(i.a),height:28,rx:4,fill:'#3B4FA3','fill-opacity':.18},svg);
+      S('line',{x1:X(i.a),x2:X(i.b),y1:Y,y2:Y,stroke:'#3B4FA3','stroke-width':6,'stroke-linecap':'butt'},svg);
+      if(!isFinite(i.b))S('path',{d:'M'+(X(i.b)-2)+' '+(Y-10)+'L'+(X(i.b)+12)+' '+Y+'L'+(X(i.b)-2)+' '+(Y+10)+'z',fill:'#3B4FA3'},svg);
+      if(!isFinite(i.a))S('path',{d:'M'+(X(i.a)+2)+' '+(Y-10)+'L'+(X(i.a)-12)+' '+Y+'L'+(X(i.a)+2)+' '+(Y+10)+'z',fill:'#3B4FA3'},svg)});
+    S('line',{x1:20,x2:645,y1:Y,y2:Y,stroke:'#26231F','stroke-width':1.6},svg);
+    for(var x=a;x<=b;x++){S('line',{x1:X(x),x2:X(x),y1:Y-5,y2:Y+5,stroke:'#26231F'},svg);S('text',{x:X(x),y:Y+30,'text-anchor':'middle','font-size':14,fill:x===0?'#26231F':'#645E55'},svg).textContent=fmt(x)}
+    I.forEach(function(i){[[i.a,i.ca],[i.b,i.cb]].forEach(function(e){if(!isFinite(e[0]))return;S('circle',{cx:X(e[0]),cy:Y,r:8,fill:e[1]?'#3B4FA3':'#fff',stroke:'#3B4FA3','stroke-width':3},svg)})});
+    var inter=I.map(function(i){return (i.ca&&isFinite(i.a)?'[':'(')+f(i.a)+', '+f(i.b)+(i.cb&&isFinite(i.b)?']':')')}).join(' ∪ ');
+    var des=I.map(function(i){if(!isFinite(i.a))return 'x '+(i.cb?'≤':'<')+' '+f(i.b);if(!isFinite(i.b))return 'x '+(i.ca?'≥':'>')+' '+f(i.a);return f(i.a)+' '+(i.ca?'≤':'<')+' x '+(i.cb?'≤':'<')+' '+f(i.b)}).join('  o  ');
+    var pal=I.map(function(i){if(!isFinite(i.a))return 'menores '+(i.cb?'o iguales ':'')+'que '+f(i.b);if(!isFinite(i.b))return 'mayores '+(i.ca?'o iguales ':'')+'que '+f(i.a);return 'entre '+f(i.a)+' ('+(i.ca?'incluido':'sin incluir')+') y '+f(i.b)+' ('+(i.cb?'incluido':'sin incluir')+')'}).join(', o ');
+    $('#not').innerHTML='<div class="lbl">Intervalo</div>'+inter+'<div class="lbl">Desigualdad</div>'+des+'<div class="lbl">En palabras</div><span style="font-family:var(--ui);font-size:.95rem">Los números '+pal+'.</span><div class="nota" style="font-family:var(--ui)">● relleno = se incluye ( [ ] ≤ ≥ ) · ○ hueco = no se incluye ( ( ) &lt; &gt; ). El ∞ siempre va con paréntesis.</div>';
+  }
+  $('#iv').oninput=dib;dib();
+}
+/* ===================== UNIÓN E INTERSECCIÓN ===================== */
+function normaliza(L){
+  L=L.filter(function(i){return i.a<i.b||(i.a===i.b&&i.ca&&i.cb)}).map(function(i){return Object.assign({},i)}).sort(function(x,y){return x.a-y.a||(y.ca-x.ca)});
+  var out=[];L.forEach(function(i){var u=out[out.length-1];
+    if(u&&(i.a<u.b||(i.a===u.b&&(u.cb||i.ca)))){if(i.b>u.b){u.b=i.b;u.cb=i.cb}else if(i.b===u.b)u.cb=u.cb||i.cb;if(i.a===u.a)u.ca=u.ca||i.ca}
+    else out.push(i)});
+  return out;
+}
+function interseca(A,B){var out=[];A.forEach(function(x){B.forEach(function(y){
+  var a,ca,b,cb;if(x.a>y.a){a=x.a;ca=x.ca}else if(y.a>x.a){a=y.a;ca=y.ca}else{a=x.a;ca=x.ca&&y.ca}
+  if(x.b<y.b){b=x.b;cb=x.cb}else if(y.b<x.b){b=y.b;cb=y.cb}else{b=x.b;cb=x.cb&&y.cb}
+  if(a<b||(a===b&&ca&&cb))out.push({a:a,b:b,ca:ca,cb:cb})})});return normaliza(out)}
+function vistaOps(){
+  var v=$('#vista');v.innerHTML='';var g=el('div','grid2');v.appendChild(g);var iz=el('div','card'),de=el('div','card');g.appendChild(iz);g.appendChild(de);
+  var svg=S('svg',{class:'lienzo',viewBox:'0 0 660 400'},iz);
+  de.innerHTML='<div class="lbl" style="margin-top:0">A</div><input class="txt" id="ia" value="'+(cfg('a')||'[−2, 3)')+'"><div class="lbl">B</div><input class="txt" id="ib" value="'+(cfg('b')||'x &gt; 1')+'">'+
+    '<div class="lbl">Ejemplos</div><div id="ejs"></div><div class="lbl">Ver</div><div id="ver"></div><div class="not" id="not"></div>';
+  var EJ=[['[−2, 3)','x > 1'],['x ≤ 0','(−3, 5]'],['[−4, −1]','[2, 5)'],['(−∞, 2)','[2, +∞)'],['[1, 4]','(4, 6]'],['x < 3','x ≥ 3']];
+  EJ.forEach(function(e){var c=el('span','chip',e[0]+'  y  '+e[1]);c.onclick=function(){$('#ia').value=e[0];$('#ib').value=e[1];dib()};$('#ejs').appendChild(c)});
+  var mostrar={u:true,i:true};
+  [['u','A ∪ B (unión)'],['i','A ∩ B (intersección)']].forEach(function(x){var c=el('span','chip on',x[1]);c.onclick=function(){mostrar[x[0]]=!mostrar[x[0]];c.classList.toggle('on');dib()};$('#ver').appendChild(c)});
+  var f=function(x){return x===Infinity?'+∞':x===-Infinity?'−∞':fmt(x)};
+  var nota=function(L){if(!L.length)return'∅ (vacío)';return L.map(function(i){return i.a===i.b?'{'+f(i.a)+'}':(i.ca&&isFinite(i.a)?'[':'(')+f(i.a)+', '+f(i.b)+(i.cb&&isFinite(i.b)?']':')')}).join(' ∪ ')};
+  function dib(){
+    var A=parseIntervalos($('#ia').value),B=parseIntervalos($('#ib').value);svg.innerHTML='';
+    if(!A||!B){$('#not').innerHTML='<span class="nota">Escribe A y B como [−2, 3), −2 &lt; x ≤ 3 o x &gt; 1.</span>';return}
+    A=normaliza(A);B=normaliza(B);var U=normaliza(A.concat(B)),I=interseca(A,B);
+    var fin=[0];A.concat(B).forEach(function(i){if(isFinite(i.a))fin.push(i.a);if(isFinite(i.b))fin.push(i.b)});
+    var a=Math.floor(Math.min.apply(null,fin))-2,b=Math.ceil(Math.max.apply(null,fin))+2,X=function(x){return 90+(clamp(x,a-.6,b+.6)-a)/(b-a)*540};
+    var filas=[['A',A,'#3B4FA3'],['B',B,'#9A5B25']];if(mostrar.u)filas.push(['A ∪ B',U,'#2D6A4F']);if(mostrar.i)filas.push(['A ∩ B',I,'#C04A3B']);
+    filas.forEach(function(fi,k){var Y=50+k*88,col=fi[2];
+      S('text',{x:14,y:Y+6,'font-size':17,fill:col,'font-weight':700},svg).textContent=fi[0];
+      if(k>=2)S('rect',{x:6,y:Y-36,width:648,height:72,rx:10,fill:col,'fill-opacity':.04},svg);
+      fi[1].forEach(function(i){S('rect',{x:X(i.a),y:Y-12,width:Math.max(0,X(i.b)-X(i.a)),height:24,rx:4,fill:col,'fill-opacity':.16},svg);
+        S('line',{x1:X(i.a),x2:X(i.b),y1:Y,y2:Y,stroke:col,'stroke-width':6},svg);
+        if(!isFinite(i.b))S('path',{d:'M'+(X(i.b)-2)+' '+(Y-10)+'L'+(X(i.b)+12)+' '+Y+'L'+(X(i.b)-2)+' '+(Y+10)+'z',fill:col},svg);
+        if(!isFinite(i.a))S('path',{d:'M'+(X(i.a)+2)+' '+(Y-10)+'L'+(X(i.a)-12)+' '+Y+'L'+(X(i.a)+2)+' '+(Y+10)+'z',fill:col},svg)});
+      S('line',{x1:70,x2:650,y1:Y,y2:Y,stroke:'#26231F','stroke-width':1.3},svg);
+      for(var x=a;x<=b;x++){S('line',{x1:X(x),x2:X(x),y1:Y-4,y2:Y+4,stroke:'#26231F'},svg);S('text',{x:X(x),y:Y+24,'text-anchor':'middle','font-size':12,fill:'#9E9689'},svg).textContent=fmt(x)}
+      fi[1].forEach(function(i){[[i.a,i.ca],[i.b,i.cb]].forEach(function(e){if(isFinite(e[0]))S('circle',{cx:X(e[0]),cy:Y,r:7,fill:e[1]?col:'#fff',stroke:col,'stroke-width':3},svg)})});
+      if(!fi[1].length)S('text',{x:360,y:Y-14,'text-anchor':'middle','font-size':15,fill:col},svg).textContent='∅  (no hay ningún número en los dos a la vez)';
+    });
+    // guías verticales en los extremos
+    A.concat(B).forEach(function(i){[i.a,i.b].forEach(function(e){if(isFinite(e))S('line',{x1:X(e),x2:X(e),y1:30,y2:50+(filas.length-1)*88+12,stroke:'#B9B2A6','stroke-dasharray':'3 4'},svg)})});
+    $('#not').innerHTML='<div class="lbl">Resultado</div>A = '+nota(A)+'<br>B = '+nota(B)+(mostrar.u?'<br><b style="color:var(--verde)">A ∪ B = '+nota(U)+'</b>':'')+(mostrar.i?'<br><b style="color:var(--coral)">A ∩ B = '+nota(I)+'</b>':'')+
+      '<div class="nota" style="font-family:var(--ui)">Unión: lo que está en A <b>o</b> en B (en alguno). Intersección: lo que está en A <b>y</b> en B (en los dos a la vez). Fíjate en los extremos: ¿está incluido en los dos?</div>';
+  }
+  $('#ia').oninput=$('#ib').oninput=dib;dib();
+}
+tabs($('#modos'),['Saltos con enteros','Fracciones en la recta','Intervalos','Unión e intersección'],function(i){[vistaSaltos,vistaFrac,vistaInt,vistaOps][i]()},['saltos','fracciones','intervalos','operaciones']);
+</script></body></html>

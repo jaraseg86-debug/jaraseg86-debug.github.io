@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estadística que se ve</title>
+<style>:root{--papel:#fff;--fondo:#FAF9F6;--linea:#E7E3D9;--tinta:#26231F;--suave:#645E55;--tenue:#9E9689;
+--azul:#3B4FA3;--verde:#2D6A4F;--ocre:#9A5B25;--coral:#C04A3B;--morado:#7A4FA3;--turq:#1F7A80;
+--math:'Cambria','Cambria Math',Georgia,serif;--ui:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--ui);background:var(--fondo);color:var(--tinta);line-height:1.5;-webkit-font-smoothing:antialiased;
+background-image:radial-gradient(rgba(100,94,85,.07) 1px,transparent 1px);background-size:24px 24px}
+.page{max-width:1080px;margin:0 auto;padding:22px 18px 60px}
+header.top{margin-bottom:16px}
+header.top h1{font-family:var(--math);font-size:clamp(1.4rem,3vw,1.9rem);font-weight:600;letter-spacing:-.02em}
+header.top p{color:var(--suave);font-size:.92rem;max-width:760px}
+.tabs{display:inline-flex;flex-wrap:wrap;background:rgba(38,35,31,.06);border-radius:999px;padding:3px;margin:10px 0 14px}
+.tabs button{border:none;background:transparent;padding:7px 15px;border-radius:999px;font:600 .88rem var(--ui);color:var(--suave);cursor:pointer}
+.tabs button.on{background:#fff;color:var(--tinta);box-shadow:0 2px 8px rgba(38,35,31,.1)}
+.card{background:var(--papel);border:1px solid var(--linea);border-radius:16px;box-shadow:0 8px 26px rgba(38,35,31,.05);padding:16px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:820px){html:not(.embed) .grid2{grid-template-columns:1fr}}
+@media(max-width:640px){.embed .grid2{grid-template-columns:1fr}}
+.btn{border:1px solid var(--linea);background:#fff;color:var(--tinta);padding:7px 13px;border-radius:10px;font:600 .86rem var(--ui);cursor:pointer}
+.btn:hover{border-color:var(--suave)}
+.btn.pri{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+.btn:disabled{opacity:.4;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.lbl{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--tenue);margin:12px 0 5px}
+.slider{display:grid;grid-template-columns:28px 1fr 56px;gap:8px;align-items:center;margin:6px 0;font-family:var(--math);font-size:1.05rem}
+.slider input{width:100%;accent-color:var(--tinta)}
+.slider output{text-align:right;font-variant-numeric:tabular-nums}
+.math{font-family:var(--math)}
+.big{font-family:var(--math);font-size:1.6rem}
+.opts{display:flex;flex-direction:column;gap:7px}
+.opt{text-align:left;border:1px solid var(--linea);background:#fff;border-radius:12px;padding:8px 12px;font:500 .93rem var(--ui);color:var(--tinta);cursor:pointer}
+.opt:hover{border-color:var(--suave)}
+.opt.bien{border-color:var(--verde);background:rgba(45,106,79,.08)}
+.opt.mal{border-color:var(--coral);opacity:.55;text-decoration:line-through}
+.fb{margin-top:10px;font-size:.9rem;padding:8px 12px;border-radius:10px}
+.fb.ok{background:rgba(45,106,79,.1);color:var(--verde)}.fb.ko{background:rgba(192,74,59,.12);color:#8E2F23}.fb.info{background:rgba(59,79,163,.08);color:#2E3E85}
+details.formato{margin-top:18px;background:#fff;border:1px dashed var(--linea);border-radius:12px;padding:8px 14px;font-size:.86rem;color:var(--suave)}
+details.formato summary{cursor:pointer;font-weight:600}
+details.formato pre{margin-top:8px;white-space:pre-wrap;font:12.5px/1.5 Consolas,Menlo,monospace;color:var(--tinta);background:var(--fondo);padding:10px;border-radius:8px}
+.nota{font-size:.85rem;color:var(--suave);margin-top:8px}
+svg text{font-family:var(--math)}
+input.txt{font:1rem var(--math);padding:7px 10px;border:1px solid var(--linea);border-radius:10px;width:100%;background:#fff;color:var(--tinta)}
+.chip{display:inline-block;border:1px solid var(--linea);border-radius:999px;padding:3px 10px;font-size:.82rem;background:#fff;cursor:pointer;margin:2px}
+.chip.on{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+
+/* Incrustada en los apuntes (caja :::visual) */
+.embed body{background:transparent;background-image:none}
+.embed header.top,.embed details.formato{display:none}
+.embed .page{max-width:none;padding:2px 2px 10px}
+.embed .card{box-shadow:none}
+
+.lienzo{width:100%;height:auto;display:block;background:#fff;border-radius:12px;touch-action:none;user-select:none}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.st{border:1px solid var(--linea);border-radius:12px;padding:8px 10px;cursor:pointer}
+.st.on{border-color:var(--tinta);box-shadow:0 0 0 1px var(--tinta)}
+.st small{display:block;font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--tenue)}
+.st b{font-family:var(--math);font-size:1.5rem;font-weight:500}
+.agarra{cursor:grab}
+textarea.txt{width:100%;font-size:1rem;padding:7px 10px;border:1px solid var(--linea);border-radius:10px;min-height:70px;resize:vertical;font-family:var(--math)}
+</style></head><body>
+<div class="page">
+<header class="top"><h1>Estadística que se ve</h1>
+<p>Los datos se <b>colocan uno a uno</b> en un diagrama de puntos. La <b>media</b> es el punto de equilibrio de una balanza; la <b>mediana</b>, el dato del medio. Arrastra un punto para cambiar un dato y mira qué se mueve. Puedes poner <b>tus propios datos</b>.</p></header>
+<div class="grid2">
+  <div class="card"><svg class="lienzo" id="svg" viewBox="0 0 640 420"></svg>
+    <div class="btns" style="margin-top:10px"><button class="btn pri" id="colocar">▶ Colocar los datos</button><button class="btn" id="todos">Todos de golpe</button><button class="btn" id="amedia">⚖️ Llevar el triángulo a la media</button></div>
+    <div class="nota" id="ayuda"></div></div>
+  <div>
+    <div class="card"><div class="lbl" style="margin-top:0">Parámetros (toca uno para verlo)</div><div class="stats" id="stats"></div></div>
+    <div class="card" style="margin-top:14px"><div class="lbl" style="margin-top:0">Tus datos</div>
+      <textarea class="txt" id="datos"></textarea>
+      <div class="nota">Separados por espacios o por punto y coma (la coma, para decimales: 6,5).</div>
+      <div class="btns" style="margin-top:8px"><button class="btn pri" id="usar">Usar estos datos</button><span class="chip" id="ej1">Notas</span><span class="chip" id="ej2">Con un dato raro</span><span class="chip" id="ej3">Alturas (cm)</span></div></div>
+    <div class="card" style="margin-top:14px"><div class="lbl" style="margin-top:0">🤔 Predecir</div><div id="pred"></div></div>
+  </div>
+</div>
+<details class="formato"><summary>Cómo se definiría (formato de texto para la IA)</summary><pre>## puntos · Notas de un examen
+datos: 5 7 6 8 5 9 4 6 7 5 10 6 7 8 6
+? Si el dato mayor pasa a ser el menor, ¿qué cambia más?  (la respuesta se calcula sola con los datos)</pre></details>
+</div>
+<script>/* Modo incrustado: la caja :::visual de los apuntes pasa #{"vista":…,"texto":…,"id":…} */
+var EMBED=null;try{if(location.hash.length>2)EMBED=JSON.parse(decodeURIComponent(location.hash.slice(1)))}catch(e){}
+function cfg(k){if(!EMBED||!EMBED.texto)return null;var m=EMBED.texto.match(new RegExp('^\\s*(?:'+k+')\\s*:\\s*(.+)$','im'));return m?m[1].trim():null}
+function lista(k){var v=cfg(k);return v?v.split(/\s*[;|]\s*/).filter(Boolean):null}
+if(EMBED){document.documentElement.classList.add('embed');
+  var avisaAltura=function(){try{parent.postMessage({visAltura:Math.ceil(document.body.getBoundingClientRect().height),id:EMBED.id},'*')}catch(e){}};
+  addEventListener('load',function(){avisaAltura();if(window.ResizeObserver)new ResizeObserver(avisaAltura).observe(document.body);setTimeout(avisaAltura,600)});}
+var NS='http://www.w3.org/2000/svg';
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function S(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function fmt(n,d){if(d==null)d=2;var r=Math.round(n*Math.pow(10,d))/Math.pow(10,d);if(Object.is(r,-0))r=0;return String(r).replace('.',',').replace('-','−')}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function lerp(a,b,t){return a+(b-a)*t}
+function anima(ms,fn,fin){var t0=performance.now();function f(t){var k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;fn(e);if(k<1)requestAnimationFrame(f);else if(fin)fin()}requestAnimationFrame(f)}
+function $(s,r){return (r||document).querySelector(s)}
+function tabs(cont,nombres,alCambiar,claves){if(EMBED&&claves&&claves.indexOf(EMBED.vista)>=0){cont.style.display='none';alCambiar(claves.indexOf(EMBED.vista));return}cont.innerHTML='';nombres.forEach(function(n,i){var b=el('button',i?'':'on',n);b.onclick=function(){cont.querySelectorAll('button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');alCambiar(i)};cont.appendChild(b)});alCambiar(0)}
+function frac(n,d){var g=function(a,b){return b?g(b,a%b):Math.abs(a)};var k=g(n,d)||1;n/=k;d/=k;if(d<0){n=-n;d=-d}return d===1?fmt(n):fmt(n)+'/'+d}
+
+var EJ={ej1:'5 7 6 8 5 9 4 6 7 5 10 6 7 8 6',ej2:'4 5 5 6 6 6 7 7 8 30',ej3:'152 158 160 161 163 163 165 167 168 170 172 175'};
+var D=[],vis=0,ver='media',fulcro=0,ang=0,angObj=0,lo=0,hi=10,paso=1,animando=false,arr=null;
+var svg=$('#svg'),AX=290;
+function X(v){return 60+(v-lo)/(hi-lo)*520}
+function media(a){return a.reduce(function(s,x){return s+x},0)/a.length}
+function mediana(a){var s=a.slice().sort(function(x,y){return x-y}),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2}
+function modas(a){var c={},m=0;a.forEach(function(x){c[x]=(c[x]||0)+1;m=Math.max(m,c[x])});var r=Object.keys(c).filter(function(k){return c[k]===m}).map(Number);return m===1&&a.length>1?[]:r}
+function leer(t){return t.split(/[\s;]+/).map(function(x){return parseFloat(x.replace(/,$/,'').replace(',','.'))}).filter(function(x){return isFinite(x)})}
+function escala(){
+  var mn=Math.min.apply(null,D),mx=Math.max.apply(null,D),r=mx-mn||1,pasos=[1,2,5,10,20,25,50,100,200,500,1000];
+  paso=pasos.filter(function(p){return r/p<=12})[0]||1000;
+  lo=Math.floor(mn/paso)*paso;hi=Math.ceil(mx/paso)*paso;if(hi-lo<paso*4)hi=lo+paso*4;
+  if(lo>0&&lo<=paso*2&&hi<=paso*12)lo=0;
+}
+function cargar(t){var d=leer(t);if(!d.length)return;D=d;escala();vis=D.length;fulcro=lo+(hi-lo)*.25;ang=0;$('#datos').value=t;dib();pred()}
+function dib(){
+  svg.innerHTML='';var datos=D.slice(0,vis),M=datos.length?media(datos):0;
+  var g=S('g',{},svg);
+  S('line',{x1:X(lo)-18,x2:X(hi)+18,y1:AX,y2:AX,stroke:'#26231F','stroke-width':ver==='media'?5:2,'stroke-linecap':'round'},g);
+  for(var v=lo;v<=hi+1e-9;v+=paso){S('line',{x1:X(v),x2:X(v),y1:AX,y2:AX+7,stroke:'#26231F'},g);S('text',{x:X(v),y:AX+26,'text-anchor':'middle','font-size':15,fill:'#645E55'},g).textContent=fmt(v)}
+  var alt={},mo=datos.length?modas(datos):[],maxc=1;datos.forEach(function(x){alt[x]=(alt[x]||0)+1;maxc=Math.max(maxc,alt[x])});
+  var vs=Object.keys(alt).map(Number).sort(function(a,b){return a-b}),gap=Infinity;for(var q=1;q<vs.length;q++)gap=Math.min(gap,X(vs[q])-X(vs[q-1]));
+  var r=clamp(Math.min(13,220/maxc/2.2,gap/2-1),4,13);alt={};
+  datos.forEach(function(x,i){var k=alt[x]=(alt[x]||0)+1;
+    var col=ver==='moda'&&mo.indexOf(x)>=0?'#C04A3B':'#3B4FA3',cy=AX-r-5-(k-1)*(2*r+3);
+    var c=S('circle',{cx:X(x),cy:cy,r:r,fill:col,'fill-opacity':.85,stroke:'#fff','stroke-width':2,class:ver==='media'?'':'agarra'},g);
+    if(i===vis-1&&animando){c.style.transition='none';c.setAttribute('cy',20);requestAnimationFrame(function(){requestAnimationFrame(function(){c.style.transition='cy .45s cubic-bezier(.3,1.4,.5,1)';c.setAttribute('cy',cy)})})}
+    if(ver!=='media')c.addEventListener('pointerdown',function(e){e.preventDefault();arr={tipo:'dato',i:i};svg.setPointerCapture(e.pointerId)})});
+  $('#amedia').hidden=ver!=='media';
+  if(ver==='media'&&datos.length){
+    var T=datos.reduce(function(s,x){return s+(x-fulcro)},0)/(hi-lo)*10;angObj=clamp(T*.6,-8,8);
+    g.setAttribute('transform','rotate('+ang+' '+X(fulcro)+' '+AX+')');
+    var z=S('rect',{x:X(fulcro)-40,y:AX+2,width:80,height:76,fill:'transparent',class:'agarra'},svg);
+    S('polygon',{points:[[X(fulcro),AX+4],[X(fulcro)-24,AX+50],[X(fulcro)+24,AX+50]].map(function(p){return p.join(',')}).join(' '),fill:'#9A5B25','pointer-events':'none'},svg);
+    S('text',{x:X(fulcro),y:AX+72,'text-anchor':'middle','font-size':17,fill:'#9A5B25','pointer-events':'none'},svg).textContent=fmt(fulcro,2);
+    z.addEventListener('pointerdown',function(e){e.preventDefault();arr={tipo:'fulcro'};svg.setPointerCapture(e.pointerId)});
+    var eq=Math.abs(fulcro-M)<(hi-lo)/400;
+    $('#ayuda').innerHTML=eq?'<b style="color:var(--verde)">⚖️ ¡En equilibrio! La media es el punto donde la balanza no se inclina: '+fmt(M)+'.</b>':'Arrastra el triángulo hasta que la balanza quede horizontal: ese punto es la <b>media</b>. (Se engancha al llegar.)';
+  } else if(ver==='mediana'&&datos.length){
+    var s=datos.slice().sort(function(a,b){return a-b}),n=s.length,me=mediana(datos),y0=40,w=Math.min(40,600/n);
+    s.forEach(function(x,i){var mid=n%2?i===(n-1)/2:(i===n/2-1||i===n/2);
+      S('rect',{x:320-n*w/2+i*w+1,y:y0,width:w-2,height:30,rx:5,fill:mid?'#2D6A4F':'#3B4FA3','fill-opacity':mid?.85:.15,stroke:mid?'#2D6A4F':'#3B4FA3'},svg);
+      if(w>=18)S('text',{x:320-n*w/2+i*w+w/2,y:y0+20,'text-anchor':'middle','font-size':w>=30?14:11,fill:mid?'#fff':'#3B4FA3'},svg).textContent=fmt(x)});
+    S('text',{x:320,y:y0-10,'text-anchor':'middle','font-size':13,fill:'#645E55'},svg).textContent='Ordenados: la mitad a cada lado'+(n%2?'':' (dos en medio: su media)');
+    S('line',{x1:X(me),x2:X(me),y1:90,y2:AX,stroke:'#2D6A4F','stroke-width':2.5,'stroke-dasharray':'6 5'},svg);
+    S('text',{x:X(me)+6,y:104,'font-size':15,fill:'#2D6A4F'},svg).textContent='mediana = '+fmt(me);
+    $('#ayuda').innerHTML='Arrastra cualquier punto: la mediana solo cambia si un dato cruza al otro lado del medio.';
+  } else if(ver==='moda'){$('#ayuda').innerHTML='La <b>moda</b> es el valor que más se repite (la columna más alta). Si ninguno se repite, no hay moda.'}
+  else if(ver==='rango'&&datos.length){var mn=Math.min.apply(null,datos),mx=Math.max.apply(null,datos);
+    S('line',{x1:X(mn),x2:X(mx),y1:AX+50,y2:AX+50,stroke:'#7A4FA3','stroke-width':3},svg);
+    [mn,mx].forEach(function(v){S('line',{x1:X(v),x2:X(v),y1:AX+40,y2:AX+60,stroke:'#7A4FA3','stroke-width':3},svg)});
+    S('text',{x:(X(mn)+X(mx))/2,y:AX+80,'text-anchor':'middle','font-size':15,fill:'#7A4FA3'},svg).textContent='rango = '+fmt(mx)+' − '+fmt(mn)+' = '+fmt(mx-mn);
+    $('#ayuda').innerHTML='El <b>rango</b> mide lo separados que están los datos: el mayor menos el menor.'}
+  estadisticos();
+}
+function punto(e){var p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+svg.addEventListener('pointermove',function(e){if(!arr)return;var v=lo+(punto(e).x-60)/520*(hi-lo);
+  if(arr.tipo==='fulcro'){var M=media(D.slice(0,vis)),f=clamp(v,lo,hi);if(Math.abs(f-M)<(hi-lo)*.02)f=M;fulcro=f;dib()}
+  else{var ent=D.every(function(x){return Math.abs(x-Math.round(x))<1e-9}),sn=ent?Math.max(1,paso/5):paso/10,nv=clamp(Math.round(v/sn)*sn,lo,hi);if(nv!==D[arr.i]){D[arr.i]=nv;dib()}}});
+svg.addEventListener('pointerup',function(){arr=null});
+svg.addEventListener('pointercancel',function(){arr=null});
+function estadisticos(){
+  var d=D.slice(0,vis),c=$('#stats'),mo=d.length?modas(d):[];c.innerHTML='';
+  [['media','Media',d.length?fmt(media(d)):'—'],['mediana','Mediana',d.length?fmt(mediana(d)):'—'],['moda','Moda',d.length?(mo.length?mo.map(function(x){return fmt(x)}).join(' y '):'no hay'):'—'],['rango','Rango',d.length?fmt(Math.max.apply(null,d)-Math.min.apply(null,d)):'—']].forEach(function(s){
+    var b=el('div','st'+(ver===s[0]?' on':''));b.innerHTML='<small>'+s[1]+'</small><b>'+s[2]+'</b>';b.onclick=function(){ver=s[0];ang=0;dib()};c.appendChild(b)});
+  c.appendChild(el('div','nota','n = '+d.length+' datos'));
+}
+(function bucle(){if(ver==='media'){var dif=angObj-ang;if(Math.abs(dif)>.03){ang+=dif*.12;var g=svg.querySelector('g');if(g)g.setAttribute('transform','rotate('+ang+' '+X(fulcro)+' '+AX+')')}}requestAnimationFrame(bucle)})();
+$('#colocar').onclick=function(){vis=0;ang=0;var t=setInterval(function(){animando=true;vis++;dib();animando=false;if(vis>=D.length)clearInterval(t)},Math.max(120,4000/D.length))};
+$('#todos').onclick=function(){vis=D.length;dib()};
+$('#amedia').onclick=function(){var M=media(D.slice(0,vis)),f0=fulcro;anima(900,function(k){fulcro=lerp(f0,M,k);dib()})};
+$('#usar').onclick=function(){cargar($('#datos').value)};
+['ej1','ej2','ej3'].forEach(function(k){$('#'+k).onclick=function(){cargar(EJ[k])}});
+function pred(){
+  var c=$('#pred'),mx=Math.max.apply(null,D),mn=Math.min.apply(null,D);
+  c.innerHTML='<div style="font-weight:600;margin-bottom:8px">Si el dato mayor ('+fmt(mx)+') pasara a ser '+fmt(mn)+', ¿qué cambiaría más?</div>';
+  var nuevo=D.slice();nuevo[nuevo.indexOf(mx)]=mn;
+  var dm=Math.abs(media(nuevo)-media(D)),dme=Math.abs(mediana(nuevo)-mediana(D));
+  var buena=Math.abs(dm-dme)<1e-9?'Las dos igual':dm>dme?'La media':'La mediana';
+  var os=el('div','opts');['La media','La mediana','Las dos igual'].sort(function(){return Math.random()-.5}).forEach(function(r){var b=el('button','opt',r);b.onclick=function(){
+    if(os.dataset.h)return;os.dataset.h=1;var m0=media(D),me0=mediana(D);D=nuevo;vis=D.length;ver='mediana';dib();
+    var ok=r===buena;b.classList.add(ok?'bien':'mal');if(!ok)os.querySelectorAll('.opt').forEach(function(x){if(x.textContent===buena)x.classList.add('bien')});
+    c.appendChild(el('div','fb '+(ok?'ok':'ko'),'Media: '+fmt(m0)+' → '+fmt(media(D))+'. Mediana: '+fmt(me0)+' → '+fmt(mediana(D))+'. La media usa el valor de todos los datos; a la mediana solo le importa cuál queda en medio.'));
+    var o=el('button','btn','↺ Volver a los datos');o.style.marginTop='8px';o.onclick=function(){cargar($('#datos').value)};c.appendChild(o)};os.appendChild(b)});
+  c.appendChild(os);
+}
+cargar(cfg('datos')||EJ.ej1);
+</script></body></html>

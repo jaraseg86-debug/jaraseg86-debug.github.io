@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380.4 196.8" width="380.4" height="196.8">
+<rect width="100%" height="100%" fill="#fff"/>
+<line x1="26.4" y1="48.0" x2="242.4" y2="48.0" stroke="#1c5fb8" stroke-width="2"/>
+<line x1="26.4" y1="127.2" x2="242.4" y2="127.2" stroke="#1c5fb8" stroke-width="2"/>
+<line x1="69.6" y1="170.4" x2="192.0" y2="15.6" stroke="#d9480f" stroke-width="2"/>
+<text x="174.0" y="41.2" font-size="13" font-family="sans-serif" fill="#2b8a3e" text-anchor="middle">1</text>
+<text x="152.4" y="41.2" font-size="13" font-family="sans-serif" fill="#2b8a3e" text-anchor="middle">2</text>
+<text x="190.2" y="64.6" font-size="13" font-family="sans-serif" fill="#2b8a3e" text-anchor="middle">4</text>
+<text x="156.0" y="64.6" font-size="13" font-family="sans-serif" fill="#2b8a3e" text-anchor="middle">3</text>
+<text x="125.4" y="120.4" font-size="13" font-family="sans-serif" fill="#2b8a3e" text-anchor="middle">1</text>
+<text x="89.4" y="120.4" font-size="13" font-family="sans-serif" fill="#2b8a3e" text-anchor="middle">2</text>
+<text x="78.6" y="143.8" font-size="13" font-family="sans-serif" fill="#2b8a3e" text-anchor="middle">3</text>
+<text x="111.0" y="143.8" font-size="13" font-family="sans-serif" fill="#2b8a3e" text-anchor="middle">4</text>
+<text x="310.8" y="80.8" font-size="12" font-family="sans-serif" fill="#444" text-anchor="middle">Mismo número:</text>
+<text x="310.8" y="98.8" font-size="12" font-family="sans-serif" fill="#444" text-anchor="middle">ángulos iguales</text>
+</svg>

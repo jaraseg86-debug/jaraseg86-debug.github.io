@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 522 285" width="522" height="285">
+<rect width="100%" height="100%" fill="#fff"/>
+<polygon points="24.0,108.0 102.0,108.0 102.0,30.0 24.0,30.0" fill="#1c5fb822" stroke="#1c5fb8" stroke-width="2"/>
+<text x="75.0" y="127.0" font-size="12" font-family="sans-serif" fill="#222" text-anchor="middle">cuadrado</text>
+<polygon points="150.0,108.0 252.0,108.0 252.0,48.0 150.0,48.0" fill="#1c5fb822" stroke="#1c5fb8" stroke-width="2"/>
+<text x="201.0" y="127.0" font-size="12" font-family="sans-serif" fill="#222" text-anchor="middle">rectángulo</text>
+<polygon points="330.0,108.0 378.0,66.0 330.0,24.0 282.0,66.0" fill="#1c5fb822" stroke="#1c5fb8" stroke-width="2"/>
+<text x="333.0" y="127.0" font-size="12" font-family="sans-serif" fill="#222" text-anchor="middle">rombo</text>
+<polygon points="396.0,108.0 474.0,108.0 501.0,48.0 423.0,48.0" fill="#1c5fb822" stroke="#1c5fb8" stroke-width="2"/>
+<text x="447.0" y="127.0" font-size="12" font-family="sans-serif" fill="#222" text-anchor="middle">romboide</text>
+<polygon points="24.0,240.0 126.0,240.0 99.0,174.0 48.0,174.0" fill="#1c5fb822" stroke="#1c5fb8" stroke-width="2"/>
+<text x="75.0" y="259.0" font-size="12" font-family="sans-serif" fill="#222" text-anchor="middle">trapecio isósceles</text>
+<polygon points="150.0,240.0 252.0,240.0 216.0,174.0 150.0,174.0" fill="#1c5fb822" stroke="#1c5fb8" stroke-width="2"/>
+<text x="201.0" y="259.0" font-size="12" font-family="sans-serif" fill="#222" text-anchor="middle">trapecio rectángulo</text>
+<polygon points="276.0,240.0 378.0,240.0 354.0,174.0 324.0,174.0" fill="#1c5fb822" stroke="#1c5fb8" stroke-width="2"/>
+<text x="327.0" y="259.0" font-size="12" font-family="sans-serif" fill="#222" text-anchor="middle">trapecio escaleno</text>
+<polygon points="402.0,225.0 498.0,240.0 474.0,165.0 423.0,186.0" fill="#1c5fb822" stroke="#1c5fb8" stroke-width="2"/>
+<text x="453.0" y="259.0" font-size="12" font-family="sans-serif" fill="#222" text-anchor="middle">trapezoide</text>
+</svg>

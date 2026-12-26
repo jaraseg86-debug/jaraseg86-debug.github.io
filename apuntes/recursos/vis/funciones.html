@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Funciones con deslizadores</title>
+<style>:root{--papel:#fff;--fondo:#FAF9F6;--linea:#E7E3D9;--tinta:#26231F;--suave:#645E55;--tenue:#9E9689;
+--azul:#3B4FA3;--verde:#2D6A4F;--ocre:#9A5B25;--coral:#C04A3B;--morado:#7A4FA3;--turq:#1F7A80;
+--math:'Cambria','Cambria Math',Georgia,serif;--ui:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--ui);background:var(--fondo);color:var(--tinta);line-height:1.5;-webkit-font-smoothing:antialiased;
+background-image:radial-gradient(rgba(100,94,85,.07) 1px,transparent 1px);background-size:24px 24px}
+.page{max-width:1080px;margin:0 auto;padding:22px 18px 60px}
+header.top{margin-bottom:16px}
+header.top h1{font-family:var(--math);font-size:clamp(1.4rem,3vw,1.9rem);font-weight:600;letter-spacing:-.02em}
+header.top p{color:var(--suave);font-size:.92rem;max-width:760px}
+.tabs{display:inline-flex;flex-wrap:wrap;background:rgba(38,35,31,.06);border-radius:999px;padding:3px;margin:10px 0 14px}
+.tabs button{border:none;background:transparent;padding:7px 15px;border-radius:999px;font:600 .88rem var(--ui);color:var(--suave);cursor:pointer}
+.tabs button.on{background:#fff;color:var(--tinta);box-shadow:0 2px 8px rgba(38,35,31,.1)}
+.card{background:var(--papel);border:1px solid var(--linea);border-radius:16px;box-shadow:0 8px 26px rgba(38,35,31,.05);padding:16px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:820px){html:not(.embed) .grid2{grid-template-columns:1fr}}
+@media(max-width:640px){.embed .grid2{grid-template-columns:1fr}}
+.btn{border:1px solid var(--linea);background:#fff;color:var(--tinta);padding:7px 13px;border-radius:10px;font:600 .86rem var(--ui);cursor:pointer}
+.btn:hover{border-color:var(--suave)}
+.btn.pri{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+.btn:disabled{opacity:.4;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.lbl{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--tenue);margin:12px 0 5px}
+.slider{display:grid;grid-template-columns:28px 1fr 56px;gap:8px;align-items:center;margin:6px 0;font-family:var(--math);font-size:1.05rem}
+.slider input{width:100%;accent-color:var(--tinta)}
+.slider output{text-align:right;font-variant-numeric:tabular-nums}
+.math{font-family:var(--math)}
+.big{font-family:var(--math);font-size:1.6rem}
+.opts{display:flex;flex-direction:column;gap:7px}
+.opt{text-align:left;border:1px solid var(--linea);background:#fff;border-radius:12px;padding:8px 12px;font:500 .93rem var(--ui);color:var(--tinta);cursor:pointer}
+.opt:hover{border-color:var(--suave)}
+.opt.bien{border-color:var(--verde);background:rgba(45,106,79,.08)}
+.opt.mal{border-color:var(--coral);opacity:.55;text-decoration:line-through}
+.fb{margin-top:10px;font-size:.9rem;padding:8px 12px;border-radius:10px}
+.fb.ok{background:rgba(45,106,79,.1);color:var(--verde)}.fb.ko{background:rgba(192,74,59,.12);color:#8E2F23}.fb.info{background:rgba(59,79,163,.08);color:#2E3E85}
+details.formato{margin-top:18px;background:#fff;border:1px dashed var(--linea);border-radius:12px;padding:8px 14px;font-size:.86rem;color:var(--suave)}
+details.formato summary{cursor:pointer;font-weight:600}
+details.formato pre{margin-top:8px;white-space:pre-wrap;font:12.5px/1.5 Consolas,Menlo,monospace;color:var(--tinta);background:var(--fondo);padding:10px;border-radius:8px}
+.nota{font-size:.85rem;color:var(--suave);margin-top:8px}
+svg text{font-family:var(--math)}
+input.txt{font:1rem var(--math);padding:7px 10px;border:1px solid var(--linea);border-radius:10px;width:100%;background:#fff;color:var(--tinta)}
+.chip{display:inline-block;border:1px solid var(--linea);border-radius:999px;padding:3px 10px;font-size:.82rem;background:#fff;cursor:pointer;margin:2px}
+.chip.on{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+
+/* Incrustada en los apuntes (caja :::visual) */
+.embed body{background:transparent;background-image:none}
+.embed header.top,.embed details.formato{display:none}
+.embed .page{max-width:none;padding:2px 2px 10px}
+.embed .card{box-shadow:none}
+
+.plot{width:100%;height:auto;display:block;touch-action:none;background:#fff;border-radius:12px}
+.formula{font-family:var(--math);font-size:1.7rem;text-align:center;margin:6px 0 2px}
+.pts{font-size:.9rem;line-height:1.7}
+.pts b{font-family:var(--math)}
+.tabla{border-collapse:collapse;font-family:var(--math);font-size:.95rem;margin-top:4px}
+.tabla td,.tabla th{border:1px solid var(--linea);padding:3px 8px;text-align:center}
+.tabla th{background:var(--fondo);font-weight:600}
+.pregunta{font-weight:600;margin-bottom:8px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;font-size:.62em;line-height:1.05;text-align:center;margin:0 2px}
+.fr i{font-style:normal}.fr i:first-child{border-bottom:1.5px solid currentColor;padding:0 2px}
+.coords{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px 8px;align-items:center;font-family:var(--math)}
+.coords input{width:100%;font:1rem var(--math);padding:4px 6px;border:1px solid var(--linea);border-radius:8px;text-align:center}
+.coords .rol{font-size:.9rem;color:var(--suave);font-family:var(--ui)}
+.asa{cursor:grab}
+</style></head><body>
+<div class="page">
+<header class="top"><h1>Funciones: mover los parámetros</h1>
+<p>Cada familia de funciones con sus deslizadores. En <b>Desde los datos</b>, al revés: se ponen la tabla, los cortes o el vértice y sale la gráfica. Con los deslizadores, en <b>Predecir</b>, la clase decide primero qué pasará y luego se ve: la gráfica anterior queda en gris para comparar.</p></header>
+<div class="tabs" id="familias"></div>
+<div class="grid2">
+  <div class="card"><svg class="plot" id="plot" viewBox="0 0 640 480"></svg>
+    <div class="formula" id="formula"></div></div>
+  <div id="der"></div>
+</div>
+<details class="formato"><summary>Cómo se define (formato de texto para la IA)</summary><pre id="fuenteVer"></pre></details>
+</div>
+
+<script type="text/plain" id="fuente">
+## Afín · y = mx + n
+f: m*x + n
+fórmula: y = [m]x [n]
+m: -4 4 0.5 1
+n: -6 6 1 0
+? Si m pasa de 1 a 3, ¿qué le pasa a la recta? @ m=1, n=0 → m=3 | Se inclina más: sube más deprisa | Sube 2 unidades sin girar | Se queda horizontal
+> m es la pendiente: lo que sube la recta por cada paso a la derecha. Con m = 3, sube 3 por cada 1.
+? Si n pasa de 0 a −3, ¿qué le pasa? @ m=1, n=0 → n=-3 | Baja 3 unidades sin girar | Gira y se inclina menos | Corta al eje X en −3
+> n es la ordenada en el origen: donde la recta corta al eje Y. Cambiar n la desplaza arriba o abajo.
+? Si m pasa de 2 a −2, ¿qué pasa? @ m=2, n=1 → m=-2 | Pasa de creciente a decreciente | Baja 4 unidades | Se vuelve el doble de inclinada
+> El signo de m dice si sube (creciente) o baja (decreciente) al ir hacia la derecha.
+
+## Parábola · y = a(x − h)² + k
+f: a*(x-h)**2 + k
+fórmula: y = [a](x [-h])² [k]
+a: -3 3 0.25 1
+h: -5 5 1 0
+k: -5 5 1 0
+? Si a pasa de 1 a −1, ¿qué le pasa? @ a=1, h=0, k=0 → a=-1 | Se abre hacia abajo | Se hace más estrecha | Se desplaza a la izquierda
+> El signo de a dice hacia dónde se abre: a > 0, hacia arriba; a < 0, hacia abajo.
+? Si h pasa de 0 a 3, ¿hacia dónde se mueve? @ a=1, h=0, k=-2 → h=3 | 3 a la derecha | 3 a la izquierda | 3 hacia arriba
+> En (x − 3)² el vértice está en x = 3: ¡a la derecha, aunque haya un menos!
+? Si a pasa de 1 a 0,25, ¿cómo cambia? @ a=1, h=0, k=0 → a=0.25 | Se hace más ancha | Se hace más estrecha | Baja
+> Cuanto más pequeño es a (sin contar el signo), más despacio sube: más ancha.
+
+## Parábola · y = ax² + bx + c
+f: a*x*x + b*x + c
+fórmula: y = [a]x² [b]x [c]
+a: -2 2 0.25 1
+b: -6 6 1 0
+c: -5 5 1 -2
+? Si c pasa de −2 a 3, ¿qué pasa? @ a=1, b=0, c=-2 → c=3 | Sube 5 unidades | Se abre más | Se mueve a la derecha
+> c es donde la parábola corta al eje Y: cambiarlo la sube o la baja entera.
+? Si b pasa de 0 a 4, ¿qué hace el vértice? @ a=1, b=0, c=0 → b=4 | Se mueve a la izquierda y hacia abajo | Sube 4 unidades | Se queda donde está
+> El vértice está en x = −b/(2a) = −4/2 = −2. ¡Con b positivo se va a la izquierda!
+
+## Inversa · y = k/x
+f: k/x
+fórmula: y = {k}/x
+k: -8 8 1 2
+ventana: -8 8 -6 6
+? Si k pasa de 2 a 6, ¿qué le pasa? @ k=2 → k=6 | Las ramas se alejan de los ejes | Las ramas se acercan a los ejes | Pasa a los otros cuadrantes
+> Con k más grande, para cada x la y es mayor: las ramas se separan de los ejes.
+? Si k pasa de 2 a −2, ¿qué pasa? @ k=2 → k=-2 | Pasa a los cuadrantes 2.º y 4.º | Se acerca a los ejes | Desaparece
+> Con k negativo, x e y tienen signos distintos: cuadrantes 2.º y 4.º.
+
+## Exponencial · y = aˣ
+f: a**x
+fórmula: y = {a}ˣ
+a: 0.2 3 0.1 2
+ventana: -6 6 -2 7
+? Si a pasa de 2 a 0,5, ¿qué pasa? @ a=2 → a=0.5 | Pasa a ser decreciente (es su reflejo en el eje Y) | Crece más despacio pero sigue creciendo | Se hace negativa
+> Si 0 < a < 1, la exponencial decrece. 0,5ˣ = (1/2)ˣ = 2⁻ˣ: la reflejada de 2ˣ.
+</script>
+
+<script>/* Modo incrustado: la caja :::visual de los apuntes pasa #{"vista":…,"texto":…,"id":…} */
+var EMBED=null;try{if(location.hash.length>2)EMBED=JSON.parse(decodeURIComponent(location.hash.slice(1)))}catch(e){}
+function cfg(k){if(!EMBED||!EMBED.texto)return null;var m=EMBED.texto.match(new RegExp('^\\s*(?:'+k+')\\s*:\\s*(.+)$','im'));return m?m[1].trim():null}
+function lista(k){var v=cfg(k);return v?v.split(/\s*[;|]\s*/).filter(Boolean):null}
+if(EMBED){document.documentElement.classList.add('embed');
+  var avisaAltura=function(){try{parent.postMessage({visAltura:Math.ceil(document.body.getBoundingClientRect().height),id:EMBED.id},'*')}catch(e){}};
+  addEventListener('load',function(){avisaAltura();if(window.ResizeObserver)new ResizeObserver(avisaAltura).observe(document.body);setTimeout(avisaAltura,600)});}
+var NS='http://www.w3.org/2000/svg';
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function S(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function fmt(n,d){if(d==null)d=2;var r=Math.round(n*Math.pow(10,d))/Math.pow(10,d);if(Object.is(r,-0))r=0;return String(r).replace('.',',').replace('-','−')}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function lerp(a,b,t){return a+(b-a)*t}
+function anima(ms,fn,fin){var t0=performance.now();function f(t){var k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;fn(e);if(k<1)requestAnimationFrame(f);else if(fin)fin()}requestAnimationFrame(f)}
+function $(s,r){return (r||document).querySelector(s)}
+function tabs(cont,nombres,alCambiar,claves){if(EMBED&&claves&&claves.indexOf(EMBED.vista)>=0){cont.style.display='none';alCambiar(claves.indexOf(EMBED.vista));return}cont.innerHTML='';nombres.forEach(function(n,i){var b=el('button',i?'':'on',n);b.onclick=function(){cont.querySelectorAll('button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');alCambiar(i)};cont.appendChild(b)});alCambiar(0)}
+function frac(n,d){var g=function(a,b){return b?g(b,a%b):Math.abs(a)};var k=g(n,d)||1;n/=k;d/=k;if(d<0){n=-n;d=-d}return d===1?fmt(n):fmt(n)+'/'+d}
+
+/* ---------- Lectura del formato ---------- */
+function leer(txt){
+  var fams=[],f=null,q=null;
+  txt.split('\n').forEach(function(r){var s=r.trim();if(!s)return;
+    if(s.indexOf('## ')===0){f={nombre:s.slice(3),params:[],preguntas:[],ventana:[-8,8,-6,6]};fams.push(f);return}
+    if(!f)return;
+    var m;
+    if((m=s.match(/^f:\s*(.+)$/))){f.f=m[1];return}
+    if((m=s.match(/^fórmula:\s*(.+)$/))){f.formula=m[1];return}
+    if((m=s.match(/^ventana:\s*(.+)$/))){f.ventana=m[1].split(/\s+/).map(Number);return}
+    if((m=s.match(/^([a-z]):\s*(-?[\d.]+)\s+(-?[\d.]+)\s+([\d.]+)\s+(-?[\d.]+)$/))){f.params.push({n:m[1],min:+m[2],max:+m[3],paso:+m[4],v:+m[5]});return}
+    if(s[0]==='?'){var p=s.slice(1).split('@'),resto=p[1].split('|').map(function(x){return x.trim()});
+      var ab=resto[0].split('→');
+      q={texto:p[0].trim(),ini:asig(ab[0]),fin:asig(ab[1]),buena:resto[1],malas:resto.slice(2),exp:''};f.preguntas.push(q);return}
+    if(s[0]==='>'&&q){q.exp=s.slice(1).trim()}
+  });
+  return fams;
+}
+function asig(s){var o={};s.split(',').forEach(function(a){var m=a.trim().match(/^([a-z])\s*=\s*(-?[\d.]+)$/);if(m)o[m[1]]=+m[2]});return o}
+
+/* ---------- Fórmula bonita: [expr] = término con su signo; {expr} = valor ---------- */
+function valor(e,V){var ks=Object.keys(V);return Function.apply(null,ks.concat('return ('+e+')')).apply(null,ks.map(function(k){return V[k]}))}
+function construir(s,V){
+  var toks=[],d=0,cur='';
+  for(var i=0;i<s.length;i++){var c=s[i];if(c==='(')d++;if(c===')')d--;if(c===' '&&d===0){if(cur)toks.push(cur);cur=''}else cur+=c}
+  if(cur)toks.push(cur);
+  var terms=[];
+  toks.forEach(function(t){
+    var m=t.match(/^\[([^\]]+)\](.*)$/);if(!m)return;
+    var c=valor(m[1],V),tail=m[2];if(Math.abs(c)<1e-12)return;
+    var body;
+    if(tail[0]==='('){var j=tail.lastIndexOf(')');body='('+construir(tail.slice(1,j),V)+')'+tail.slice(j+1);body=(Math.abs(c)===1?'':fmt(Math.abs(c)))+body}
+    else if(!tail)body=fmt(Math.abs(c));
+    else body=(Math.abs(c)===1?'':fmt(Math.abs(c)))+tail;
+    terms.push({neg:c<0,body:body});
+  });
+  if(!terms.length)return'0';
+  return terms.map(function(t,i){return i?(t.neg?' − ':' + ')+t.body:(t.neg?'−':'')+t.body}).join('');
+}
+function formula(tpl,V){
+  var eq=tpl.indexOf('=');var izq=tpl.slice(0,eq+1),der=tpl.slice(eq+1).trim();
+  if(/\[/.test(der))der=construir(der,V);
+  der=der.replace(/\{([^}]+)\}/g,function(_,e){var v=valor(e,V);return v<0?'('+fmt(v)+')':fmt(v)});
+  return izq+' '+der;
+}
+
+/* ---------- Gráfica ---------- */
+var CLAVES_FAM=['afin','parabola-vertice','parabola-general','inversa','exponencial'];
+var PROPIAS=EMBED&&/^##/m.test(EMBED.texto||''),FAM=leer(PROPIAS?EMBED.texto:$('#fuente').textContent),F,V={},fun,ghost=null,mostrar={cortes:true,extremos:true,tabla:false,rastro:true};
+var svg=$('#plot'),W=640,H=480;
+function X(x){return (x-F.ventana[0])/(F.ventana[1]-F.ventana[0])*W}
+function Y(y){return H-(y-F.ventana[2])/(F.ventana[3]-F.ventana[2])*H}
+function compila(){fun=new Function(F.params.map(function(p){return p.n}).concat('x'),'return '+F.f)}
+function f(x,VV){VV=VV||V;return fun.apply(null,F.params.map(function(p){return VV[p.n]}).concat(x))}
+function camino(VV){
+  var d='',pen=false,n=640,x0=F.ventana[0],x1=F.ventana[1],h=F.ventana[3]-F.ventana[2],py=null;
+  for(var i=0;i<=n;i++){var x=x0+(x1-x0)*i/n,y=f(x,VV);
+    if(!isFinite(y)||Math.abs(y)>h*20||(py!==null&&Math.abs(y-py)>h*1.5)){pen=false;py=isFinite(y)?y:null;continue}
+    d+=(pen?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1);pen=true;py=y}
+  return d;
+}
+function ejes(g){
+  var v=F.ventana,paso=(v[1]-v[0])>14?2:1;
+  for(var x=Math.ceil(v[0]);x<=v[1];x++)S('line',{x1:X(x),x2:X(x),y1:0,y2:H,stroke:x===0?'#26231F':'#EEEAE1','stroke-width':x===0?1.4:1},g);
+  for(var y=Math.ceil(v[2]);y<=v[3];y++)S('line',{x1:0,x2:W,y1:Y(y),y2:Y(y),stroke:y===0?'#26231F':'#EEEAE1','stroke-width':y===0?1.4:1},g);
+  for(x=Math.ceil(v[0]);x<=v[1];x+=1)if(x&&x%paso===0)S('text',{x:X(x),y:Y(0)+16,'text-anchor':'middle','font-size':12,fill:'#9E9689'},g).textContent=fmt(x);
+  for(y=Math.ceil(v[2]);y<=v[3];y++)if(y&&y%paso===0)S('text',{x:X(0)-7,y:Y(y)+4,'text-anchor':'end','font-size':12,fill:'#9E9689'},g).textContent=fmt(y);
+  S('text',{x:W-8,y:Y(0)-8,'text-anchor':'end','font-size':15,fill:'#26231F','font-style':'italic'},g).textContent='x';
+  S('text',{x:X(0)+8,y:14,'font-size':15,fill:'#26231F','font-style':'italic'},g).textContent='y';
+}
+function notables(){
+  var out={cortesX:[],corteY:null,ext:[]},v=F.ventana,n=1200,px=null,py=null,pd=null;
+  var y0=f(0);if(isFinite(y0)&&y0>=v[2]&&y0<=v[3])out.corteY=y0;
+  for(var i=0;i<=n;i++){var x=v[0]+(v[1]-v[0])*i/n,y=f(x);
+    if(px!==null&&isFinite(y)&&isFinite(py)){
+      if(py===0)out.cortesX.push(px);
+      else if(py*y<0&&Math.abs(y-py)<(v[3]-v[2])){var a=px,b=x;for(var k=0;k<50;k++){var c=(a+b)/2;if(f(a)*f(c)<=0)b=c;else a=c}out.cortesX.push((a+b)/2)}
+      var d=y-py;if(pd!==null&&pd*d<0&&Math.abs(d)<1)out.ext.push({x:px,y:py,max:pd>0});pd=d;
+    }
+    px=x;py=y}
+  out.ext=out.ext.map(function(e){var a=e.x-.02,b=e.x+.02;for(var k=0;k<60;k++){var m1=a+(b-a)/3,m2=b-(b-a)/3;if((f(m1)<f(m2))===e.max)a=m1;else b=m2}var x=(a+b)/2;return{x:x,y:f(x),max:e.max}});
+  return out;
+}
+function limpia(n){return Math.abs(n-Math.round(n))<1e-6?Math.round(n):n}
+function dibuja(){
+  svg.innerHTML='';var g=S('g',{},svg);ejes(g);
+  if(ghost&&mostrar.rastro)S('path',{d:camino(ghost),fill:'none',stroke:'#B9B2A6','stroke-width':2.5,'stroke-dasharray':'7 6'},svg);
+  S('path',{d:camino(),fill:'none',stroke:'#3B4FA3','stroke-width':3.2,'stroke-linecap':'round','stroke-linejoin':'round'},svg);
+  var N=notables(),pts=$('#pts');pts.innerHTML='';
+  if(mostrar.cortes){
+    if(N.corteY!==null){S('circle',{cx:X(0),cy:Y(N.corteY),r:6,fill:'#9A5B25',stroke:'#fff','stroke-width':2},svg);pts.innerHTML+='<div>Corte con el eje Y: <b>(0, '+fmt(limpia(N.corteY))+')</b></div>'}
+    N.cortesX.forEach(function(x){S('circle',{cx:X(x),cy:Y(0),r:6,fill:'#2D6A4F',stroke:'#fff','stroke-width':2},svg)});
+    if(N.cortesX.length)pts.innerHTML+='<div>Corte'+(N.cortesX.length>1?'s':'')+' con el eje X: <b>'+N.cortesX.map(function(x){return '('+fmt(limpia(x))+', 0)'}).join(' y ')+'</b></div>';
+    else if(N.corteY!==null)pts.innerHTML+='<div>No corta al eje X (en esta ventana).</div>';
+  }
+  if(mostrar.extremos)N.ext.forEach(function(e){S('circle',{cx:X(e.x),cy:Y(e.y),r:6,fill:'#C04A3B',stroke:'#fff','stroke-width':2},svg);
+    pts.innerHTML+='<div>'+(/Parábola/.test(F.nombre)?'Vértice':(e.max?'Máximo':'Mínimo'))+': <b>('+fmt(limpia(e.x))+', '+fmt(limpia(e.y))+')</b>'+(/Parábola/.test(F.nombre)?' ('+(e.max?'máximo':'mínimo')+')':'')+'</div>'});
+  $('#formula').textContent=formula(F.formula,V);
+  var t=$('#tabla');t.innerHTML='';
+  if(mostrar.tabla){var xs=[-3,-2,-1,0,1,2,3],h='<table class="tabla"><tr><th>x</th>'+xs.map(function(x){return'<td>'+fmt(x)+'</td>'}).join('')+'</tr><tr><th>y</th>'+xs.map(function(x){var y=f(x);return'<td>'+(isFinite(y)?fmt(y):'—')+'</td>'}).join('')+'</tr></table>';t.innerHTML=h}
+}
+var DER_FAM='<div class="card"><div class="lbl" style="margin-top:0">Parámetros</div><div id="sliders"></div><div class="lbl">Mostrar</div><div id="chips"></div><div class="pts" id="pts"></div><div id="tabla"></div></div><div class="card" style="margin-top:14px"><div class="lbl" style="margin-top:0">🤔 Predecir</div><div id="pred"></div></div>';
+function sliders(){
+  var c=$('#sliders');c.innerHTML='';
+  F.params.forEach(function(p){
+    var r=el('div','slider');r.innerHTML='<span>'+p.n+'</span><input type="range" min="'+p.min+'" max="'+p.max+'" step="'+p.paso+'" value="'+V[p.n]+'"><output>'+fmt(V[p.n])+'</output>';
+    var inp=r.querySelector('input');
+    inp.addEventListener('pointerdown',function(){ghost=Object.assign({},V)});
+    inp.addEventListener('input',function(){V[p.n]=+inp.value;r.querySelector('output').textContent=fmt(V[p.n]);dibuja()});
+    c.appendChild(r)});
+}
+function chips(){
+  var c=$('#chips');c.innerHTML='';
+  [['cortes','Cortes con los ejes'],['extremos','Vértice / extremos'],['rastro','Rastro anterior'],['tabla','Tabla de valores']].forEach(function(a){
+    var b=el('span','chip'+(mostrar[a[0]]?' on':''),a[1]);b.onclick=function(){mostrar[a[0]]=!mostrar[a[0]];b.classList.toggle('on');dibuja()};c.appendChild(b)});
+}
+/* ---------- Predecir ---------- */
+var qi=0;
+function pregunta(){
+  var c=$('#pred');c.innerHTML='';
+  if(!F.preguntas.length){c.textContent='Esta familia no tiene preguntas.';return}
+  var q=F.preguntas[qi%F.preguntas.length];
+  c.appendChild(el('div','pregunta',q.texto));
+  var opts=el('div','opts'),hecho=false;
+  [{t:q.buena,ok:true}].concat(q.malas.map(function(m){return{t:m}})).sort(function(){return Math.random()-.5}).forEach(function(o){
+    var b=el('button','opt',o.t);b.onclick=function(){
+      if(hecho)return;hecho=true;
+      ghost=Object.assign({},V);var de=Object.assign({},V),a=Object.assign({},V,q.fin);
+      anima(1300,function(k){F.params.forEach(function(p){V[p.n]=lerp(de[p.n],a[p.n],k)});dibuja()},function(){
+        V=a;sliders();dibuja();
+        b.classList.add(o.ok?'bien':'mal');
+        if(!o.ok)opts.querySelectorAll('.opt').forEach(function(x){if(x.textContent===q.buena)x.classList.add('bien')});
+        var fb=el('div','fb '+(o.ok?'ok':'ko'),(o.ok?'¡Eso es! ':'No: ')+q.exp);c.appendChild(fb);
+        var bs=el('div','btns');bs.style.marginTop='10px';
+        var otra=el('button','btn','Otra vez');otra.onclick=pregunta;
+        var sig=el('button','btn pri','Siguiente pregunta →');sig.onclick=function(){qi++;pregunta()};
+        bs.appendChild(otra);if(F.preguntas.length>1)bs.appendChild(sig);c.appendChild(bs);
+      });
+    };opts.appendChild(b)});
+  c.appendChild(opts);
+  V=Object.assign({},V,q.ini);ghost=null;sliders();dibuja();
+}
+function arranca(){
+  var nombresT=FAM.map(function(f){return f.nombre}),clavesT=null;
+  if(!EMBED||EMBED.vista!=='familia')nombresT=nombresT.concat('📍 Desde los datos');
+  if(EMBED)clavesT=EMBED.vista==='datos'?nombresT.map(function(_,i){return i===FAM.length?'datos':'x'+i}):(FAM.length===1?['familia']:null);
+  tabs($('#familias'),nombresT,function(i){
+    if(i===FAM.length){modoDatos();return}
+    $('#der').innerHTML=DER_FAM;svg.onpointermove=null;svg.onpointerup=null;
+    F=FAM[i];V={};F.params.forEach(function(p){V[p.n]=p.v});ghost=null;qi=0;compila();sliders();chips();dibuja();pregunta();
+  },clavesT);
+}
+/* ===================== DESDE LOS DATOS ===================== */
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t}return a||1}
+function Q(n,d){d=d==null?1:d;if(d<0){n=-n;d=-d}var g=gcd(n,d);return[n/g,d/g]}
+function qa(x,y){return Q(x[0]*y[1]+y[0]*x[1],x[1]*y[1])}function qs(x,y){return qa(x,[-y[0],y[1]])}
+function qm(x,y){return Q(x[0]*y[0],x[1]*y[1])}function qd(x,y){return Q(x[0]*y[1],x[1]*y[0])}
+function qv(x){return x[0]/x[1]}
+function qh(x,abs){var n=abs?Math.abs(x[0]):x[0],s=n<0?'−':'';n=Math.abs(n);return x[1]===1?s+n:s+'<span class="fr"><i>'+n+'</i><i>'+x[1]+'</i></span>'}
+function terminos(ts){var out=[];ts.forEach(function(t){if(!t.c[0])return;var a=Math.abs(t.c[0]),coef=(t.v&&a===1&&t.c[1]===1)?'':qh(t.c,true);out.push({neg:t.c[0]<0,b:coef+t.v})});
+  if(!out.length)return'0';return out.map(function(t,i){return i?(t.neg?' − ':' + ')+t.b:(t.neg?'−':'')+t.b}).join('')}
+var PRE={
+ recta:{tabla:{t:'Tabla de valores (dos puntos)',p:[[-2,-1,'p'],[2,3,'p']]},cortes:{t:'Cortes con los ejes',p:[[3,0,'cx'],[0,-2,'cy']]}},
+ parabola:{tabla:{t:'Tabla de valores (tres puntos)',p:[[-1,2,'p'],[0,-1,'p'],[3,2,'p']]},vertice:{t:'Vértice y un punto',p:[[1,-3,'v'],[3,1,'p']]},cortes:{t:'Cortes con el eje X y un punto',p:[[-1,0,'cx'],[3,0,'cx'],[0,-3,'p']]}}};
+var ROL={p:['Punto','#3B4FA3'],cx:['Corte con X','#2D6A4F'],cy:['Corte con Y','#9A5B25'],v:['Vértice','#C04A3B']};
+var DD={tipo:'recta',modo:'tabla',pts:[],paso:0};
+function ajusta(){
+  var P=DD.pts.map(function(p){return[Math.round(p[0]),Math.round(p[1]),p[2]]});
+  if(DD.tipo==='recta'){var a=P[0],b=P[1];if(a[0]===b[0])return{error:'Los dos puntos tienen la misma x: eso no es una función (sería una recta vertical).'};
+    var m=Q(b[1]-a[1],b[0]-a[0]),n=qs(Q(a[1]),qm(m,Q(a[0])));
+    return{f:function(x){return qv(m)*x+qv(n)},html:'y = '+terminos([{c:m,v:'x'},{c:n,v:''}]),m:m,n:n,
+      extra:'Pendiente m = '+qh(Q(b[1]-a[1]))+' : '+qh(Q(b[0]-a[0]))+' = '+qh(m)+' (lo que sube por cada paso a la derecha)'}}
+  var A,B,C,form2='';
+  if(DD.modo==='tabla'){var x=P.map(function(p){return p[0]}),y=P.map(function(p){return p[1]});
+    if(new Set(x).size<3)return{error:'Hacen falta tres puntos con x distintas.'};
+    // Cramer
+    var det=function(m){return m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0])};
+    var M=x.map(function(v){return[v*v,v,1]}),D=det(M),col=function(k){return M.map(function(r,i){var c=r.slice();c[k]=y[i];return c})};
+    A=Q(det(col(0)),D);B=Q(det(col(1)),D);C=Q(det(col(2)),D);
+    if(!A[0])return{error:'Los tres puntos están alineados: eso es una recta, no una parábola.'};
+  } else if(DD.modo==='vertice'){var v=P[0],p=P[1];if(p[0]===v[0])return{error:'El punto no puede tener la misma x que el vértice.'};
+    var a=Q(p[1]-v[1],(p[0]-v[0])*(p[0]-v[0]));if(!a[0])return{error:'Con el punto a la misma altura que el vértice no hay parábola.'};
+    A=a;B=qm(Q(-2*v[0]),a);C=qa(qm(a,Q(v[0]*v[0])),Q(v[1]));
+    form2='y = '+qh(a).replace(/^1$/,'').replace(/^−1$/,'−')+'(x '+(v[0]<0?'+ '+(-v[0]):'− '+v[0])+')²'+(v[1]?(v[1]<0?' − '+(-v[1]):' + '+v[1]):'')+' &nbsp;<span class="nota">(forma del vértice)</span>';
+    form2=form2.replace('(x − 0)','x');
+  } else {var r1=P[0][0],r2=P[1][0],p=P[2];if(p[0]===r1||p[0]===r2)return{error:'El punto no puede ser uno de los cortes.'};
+    var a=Q(p[1],(p[0]-r1)*(p[0]-r2));if(!a[0])return{error:'El punto no puede estar en el eje X (sería otro corte).'};
+    A=a;B=qm(a,Q(-(r1+r2)));C=qm(a,Q(r1*r2));
+    var par=function(r){return r===0?'x':'(x '+(r<0?'+ '+(-r):'− '+r)+')'};
+    form2='y = '+qh(a).replace(/^1$/,'').replace(/^−1$/,'−')+par(r1)+par(r2)+' &nbsp;<span class="nota">(forma factorizada)</span>'}
+  return{f:function(x){return qv(A)*x*x+qv(B)*x+qv(C)},html:'y = '+terminos([{c:A,v:'x²'},{c:B,v:'x'},{c:C,v:''}]),form2:form2,A:A,B:B,C:C};
+}
+var datosIni=false;
+function modoDatos(){
+  F={nombre:'datos',ventana:[-8,8,-6,6]};
+  if(EMBED&&!datosIni){datosIni=true;var ct=cfg('tipo'),cd=cfg('datos');if(ct)DD.tipo=/par/i.test(ct)?'parabola':'recta';if(cd){cd=cd.toLowerCase();DD.modo=/v[eé]rt/.test(cd)&&DD.tipo==='parabola'?'vertice':/cort/.test(cd)?'cortes':'tabla'}
+    if(cfg('fijo'))setTimeout(function(){var t=$('#dtipo');if(t)t.parentNode.querySelectorAll('.lbl')[0].style.display=t.style.display='none'},0)}
+  $('#der').innerHTML='<div class="card"><div class="lbl" style="margin-top:0">Tipo</div><div id="dtipo"></div><div class="lbl">Datos de partida</div><div id="dmodo"></div>'+
+    '<div class="lbl">Coordenadas (o arrástralos en el plano)</div><div class="coords" id="coords"></div>'+
+    '<div class="btns" style="margin-top:12px"><button class="btn pri" id="dsig">✏️ Dibujar la gráfica</button><button class="btn" id="dreset">↺</button></div>'+
+    '<div class="pts" id="dinfo" style="margin-top:10px"></div></div>';
+  var chipset=function(id,items,cur,fn){var c=$(id);c.innerHTML='';items.forEach(function(it){var b=el('span','chip'+(it[0]===cur?' on':''),it[1]);b.onclick=function(){fn(it[0])};c.appendChild(b)})};
+  function carga(){DD.pts=PRE[DD.tipo][DD.modo].p.map(function(p){return p.slice()});DD.paso=0;pinta()}
+  function pinta(anim){
+    chipset('#dtipo',[['recta','Recta'],['parabola','Parábola']],DD.tipo,function(t){DD.tipo=t;DD.modo='tabla';carga()});
+    chipset('#dmodo',Object.keys(PRE[DD.tipo]).map(function(k){return[k,PRE[DD.tipo][k].t]}),DD.modo,function(m){DD.modo=m;carga()});
+    var c=$('#coords');c.innerHTML='';
+    DD.pts.forEach(function(p,i){c.appendChild(el('span','rol',ROL[p[2]][0]));['x','y'].forEach(function(e,k){
+      var inp=el('input');inp.type='number';inp.value=p[k];inp.disabled=(p[2]==='cx'&&k===1)||(p[2]==='cy'&&k===0);
+      inp.oninput=function(){var v=parseInt(inp.value,10);if(!isNaN(v)){p[k]=clamp(v,k?-6:-8,k?6:8);dibD()}};c.appendChild(inp)})});
+    $('#dsig').textContent=DD.paso===0?'✏️ Dibujar la gráfica':DD.paso===1?'📍 Ver sus puntos importantes':'✔ Hecho';
+    $('#dsig').disabled=DD.paso>=2;
+    dibD(anim);
+  }
+  function dibD(anim){
+    svg.innerHTML='';var g=S('g',{},svg);ejes(g);var R=ajusta(),info=$('#dinfo');info.innerHTML='';
+    $('#formula').innerHTML=DD.paso>=1&&!R.error?R.html+(R.form2?'<div style="font-size:1.05rem;margin-top:2px">'+R.form2+'</div>':''):'<span class="nota" style="font-size:1rem">Coloca los datos y pulsa «Dibujar la gráfica»</span>';
+    if(DD.paso>=1&&R.error)info.innerHTML='<div class="fb ko">'+R.error+'</div>';
+    if(DD.paso>=1&&!R.error){var fn=R.f,d='',pen=false;
+      for(var i=0;i<=640;i++){var x=-8+16*i/640,y=fn(x);if(!isFinite(y)||y<-40||y>40){pen=false;continue}d+=(pen?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1);pen=true}
+      var pa=S('path',{d:d,fill:'none',stroke:'#3B4FA3','stroke-width':3.2,'stroke-linecap':'round'},svg);
+      if(anim){var L=pa.getTotalLength();pa.style.strokeDasharray=L;pa.style.strokeDashoffset=L;pa.getBoundingClientRect();pa.style.transition='stroke-dashoffset 1.3s ease';pa.style.strokeDashoffset=0}
+      if(R.extra)info.innerHTML+='<div>'+R.extra+'</div>';
+    }
+    if(DD.paso>=2&&!R.error){var nb=[];
+      if(DD.tipo==='recta'){nb.push(['Corte con el eje Y',0,qv(R.n),'(0, '+qh(R.n)+')','#9A5B25']);if(R.m[0])nb.push(['Corte con el eje X',-qv(R.n)/qv(R.m),0,'('+qh(qd(Q(-R.n[0],R.n[1]),R.m))+', 0)','#2D6A4F']);
+        nb.push(['Crece o decrece',null,null,R.m[0]>0?'Creciente (m &gt; 0)':R.m[0]<0?'Decreciente (m &lt; 0)':'Constante (m = 0)'])}
+      else{var a=qv(R.A),b=qv(R.B),c=qv(R.C),h=qd(Q(-R.B[0],R.B[1]),qm(Q(2),R.A)),k=qa(qa(qm(R.A,qm(h,h)),qm(R.B,h)),R.C);
+        nb.push(['Vértice',qv(h),qv(k),'('+qh(h)+', '+qh(k)+') · '+(a>0?'mínimo':'máximo'),'#C04A3B']);nb.push(['Corte con el eje Y',0,c,'(0, '+qh(R.C)+')','#9A5B25']);
+        var D=b*b-4*a*c;if(D>=0){var x1=(-b-Math.sqrt(D))/(2*a),x2=(-b+Math.sqrt(D))/(2*a),ex=function(v){return Math.abs(v-Math.round(v))<1e-9?fmt(Math.round(v)):'≈ '+fmt(v)};
+          [x1,x2].filter(function(v,i,arr){return arr.indexOf(v)===i}).forEach(function(v){nb.push(['Corte con el eje X',v,0,'('+ex(v)+', 0)','#2D6A4F'])})}
+        else nb.push(['Cortes con el eje X',null,null,'No corta al eje X']);
+        nb.push(['Eje de simetría',null,null,'x = '+qh(h)])}
+      nb.forEach(function(n){if(n[1]!==null&&n[2]>=-6&&n[2]<=6){S('circle',{cx:X(n[1]),cy:Y(n[2]),r:8,fill:'none',stroke:n[4],'stroke-width':3},svg)}info.innerHTML+='<div>'+n[0]+': <b>'+n[3]+'</b></div>'});
+    }
+    DD.pts.forEach(function(p,i){var col=ROL[p[2]][1];
+      var h=S('circle',{cx:X(p[0]),cy:Y(p[1]),r:10,fill:col,stroke:'#fff','stroke-width':2.5,class:'asa'},svg);
+      S('text',{x:X(p[0])+12,y:Y(p[1])-12,'font-size':14,fill:col},svg).textContent='('+fmt(p[0])+', '+fmt(p[1])+')';
+      h.addEventListener('pointerdown',function(e){e.preventDefault();arrastrando=i;svg.setPointerCapture(e.pointerId)})});
+  }
+  var arrastrando=null;
+  svg.onpointermove=function(e){if(arrastrando===null)return;var pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;var q=pt.matrixTransform(svg.getScreenCTM().inverse());
+    var p=DD.pts[arrastrando],nx=clamp(Math.round((q.x/W)*16-8),-8,8),ny=clamp(Math.round(6-(q.y/H)*12),-6,6);
+    if(p[2]==='cx')ny=0;if(p[2]==='cy')nx=0;if(nx!==p[0]||ny!==p[1]){p[0]=nx;p[1]=ny;var ins=$('#coords').querySelectorAll('input');ins[arrastrando*2].value=nx;ins[arrastrando*2+1].value=ny;dibD()}};
+  svg.onpointerup=function(){arrastrando=null};
+  $('#dsig').onclick=function(){DD.paso++;pinta(DD.paso===1)};
+  $('#dreset').onclick=carga;
+  carga();
+}
+
+if(EMBED&&!PROPIAS&&lista('familias')){var selF=lista('familias').map(function(x){return CLAVES_FAM.indexOf(x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''))}).filter(function(i){return i>=0});if(selF.length)FAM=selF.map(function(i){return FAM[i]})}
+$('#fuenteVer').textContent=$('#fuente').textContent.trim();
+arranca();
+</script></body></html>

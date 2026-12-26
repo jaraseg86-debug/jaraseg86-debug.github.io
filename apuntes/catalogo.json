@@ -1,0 +1,206 @@
+{
+ "actualizado": "2026-12-26",
+ "grupos": [
+  {
+   "id": "ejemplo-pruy",
+   "nombre": "🧪 Clase de ejemplo",
+   "url": "/ejemplo-pruy/",
+   "temas": [
+    {
+     "id": "3ESO-T1",
+     "titulo": "Números racionales",
+     "url": "/ejemplo-pruy/3eso-t1",
+     "ejercicios": "/ejemplo-pruy/3eso-t1-ejercicios",
+     "fichas": [
+      {
+       "ficha": "NUM-10",
+       "titulo": "Repaso: fracciones equivalentes y comparación",
+       "desde": "2026-09-15",
+       "url": "/ejemplo-pruy/3eso-t1#1-repaso-fracciones-equivalentes-y-comparacion"
+      },
+      {
+       "ficha": "NUM-11",
+       "titulo": "Operaciones con fracciones",
+       "desde": "2026-09-15",
+       "url": "/ejemplo-pruy/3eso-t1#2-operaciones-con-fracciones"
+      },
+      {
+       "ficha": "NUM-13",
+       "titulo": "Fracciones y decimales",
+       "desde": "2026-09-15",
+       "url": "/ejemplo-pruy/3eso-t1#3-fracciones-y-decimales"
+      },
+      {
+       "ficha": "NUM-14",
+       "titulo": "Fracción generatriz",
+       "desde": "2026-09-15",
+       "url": "/ejemplo-pruy/3eso-t1#4-fraccion-generatriz"
+      },
+      {
+       "ficha": "NUM-22",
+       "titulo": "Números irracionales y la recta real",
+       "desde": "2026-09-15",
+       "url": "/ejemplo-pruy/3eso-t1#5-numeros-irracionales-y-la-recta-real"
+      }
+     ]
+    },
+    {
+     "id": "3ESO-T2",
+     "titulo": "Potencias y raíces",
+     "url": "/ejemplo-pruy/3eso-t2",
+     "ejercicios": "/ejemplo-pruy/3eso-t2-ejercicios",
+     "fichas": [
+      {
+       "ficha": "NUM-19",
+       "titulo": "Potencias de exponente entero",
+       "desde": "2026-10-13",
+       "url": "/ejemplo-pruy/3eso-t2#1-potencias-de-exponente-entero"
+      },
+      {
+       "ficha": "NUM-20",
+       "titulo": "Notación científica",
+       "desde": "2026-10-13",
+       "url": "/ejemplo-pruy/3eso-t2#2-notacion-cientifica"
+      },
+      {
+       "ficha": "NUM-24",
+       "titulo": "Raíces y radicales",
+       "desde": "2026-11-03",
+       "url": "/ejemplo-pruy/3eso-t2#3-raices-y-radicales"
+      }
+     ]
+    },
+    {
+     "id": "3ESO-T3",
+     "titulo": "Problemas aritméticos",
+     "url": "/ejemplo-pruy/3eso-t3",
+     "ejercicios": null,
+     "fichas": [
+      {
+       "ficha": "NUM-21",
+       "titulo": "Aproximaciones y errores",
+       "desde": "2026-11-16",
+       "url": "/ejemplo-pruy/3eso-t3#1-aproximaciones-y-errores"
+      },
+      {
+       "ficha": "NUM-15",
+       "titulo": "Porcentajes",
+       "desde": "2026-11-16",
+       "url": "/ejemplo-pruy/3eso-t3#2-porcentajes"
+      },
+      {
+       "ficha": "NUM-18",
+       "titulo": "Porcentajes encadenados e interés compuesto",
+       "desde": "2026-11-16",
+       "url": "/ejemplo-pruy/3eso-t3#3-porcentajes-encadenados-e-interes-compuesto"
+      },
+      {
+       "ficha": "NUM-35",
+       "titulo": "Magnitud, razón y proporción",
+       "desde": "2026-11-16",
+       "url": "/ejemplo-pruy/3eso-t3#4-magnitud-razon-y-proporcion"
+      },
+      {
+       "ficha": "NUM-16",
+       "titulo": "Proporcionalidad directa e inversa",
+       "desde": "2026-11-16",
+       "url": "/ejemplo-pruy/3eso-t3#5-proporcionalidad-directa-e-inversa"
+      },
+      {
+       "ficha": "NUM-17",
+       "titulo": "Repartos proporcionales",
+       "desde": "2026-11-16",
+       "url": "/ejemplo-pruy/3eso-t3#6-repartos-proporcionales"
+      },
+      {
+       "ficha": "NUM-37",
+       "titulo": "Problemas de mezclas y de móviles",
+       "desde": "2026-11-16",
+       "url": "/ejemplo-pruy/3eso-t3#7-problemas-de-mezclas-y-de-moviles"
+      },
+      {
+       "ficha": "NUM-36",
+       "titulo": "Proporcionalidad compuesta",
+       "desde": "2026-12-14",
+       "url": "/ejemplo-pruy/3eso-t3#8-proporcionalidad-compuesta"
+      }
+     ]
+    }
+   ],
+   "classroom": "",
+   "oculto": false,
+   "materia": "mates",
+   "pizarra": "/ejemplo-pruy/tablon"
+  },
+  {
+   "id": "3b-26-qsk5",
+   "nombre": "3º ESO B",
+   "url": "/3b-26-qsk5/",
+   "temas": [],
+   "classroom": "",
+   "oculto": false,
+   "materia": "mates",
+   "pizarra": "/3b-26-qsk5/tablon"
+  },
+  {
+   "id": "3c-26-pe5f",
+   "nombre": "3º ESO C",
+   "url": "/3c-26-pe5f/",
+   "temas": [],
+   "classroom": "",
+   "oculto": false,
+   "materia": "mates",
+   "pizarra": "/3c-26-pe5f/tablon"
+  },
+  {
+   "id": "3f-26-ssnq",
+   "nombre": "3º ESO F",
+   "url": "/3f-26-ssnq/",
+   "temas": [],
+   "classroom": "",
+   "oculto": false,
+   "materia": "mates",
+   "pizarra": "/3f-26-ssnq/tablon"
+  },
+  {
+   "id": "4ef-26-j8nv",
+   "nombre": "4º ESO EF",
+   "url": "/4ef-26-j8nv/",
+   "temas": [],
+   "classroom": "",
+   "oculto": false,
+   "materia": "mates",
+   "pizarra": "/4ef-26-j8nv/tablon"
+  },
+  {
+   "id": "tutoria-3b-26-98as",
+   "nombre": "Tutoría 3º ESO B",
+   "url": "/tutoria-3b-26-98as/",
+   "temas": [],
+   "classroom": "",
+   "oculto": false,
+   "materia": "tutoria",
+   "pizarra": "/tutoria-3b-26-98as/tablon"
+  }
+ ],
+ "juegos": [
+  {
+   "enlace": "cronos-galeon",
+   "titulo": "Cronos · Galeón",
+   "icono": "⛵",
+   "url": "/cronos-galeon"
+  },
+  {
+   "enlace": "cronos-robots",
+   "titulo": "Cronos · Robots",
+   "icono": "🤖",
+   "url": "/cronos-robots"
+  },
+  {
+   "enlace": "calculadora",
+   "titulo": "Calculadora",
+   "icono": "🧮",
+   "url": "/calculadora"
+  }
+ ]
+}

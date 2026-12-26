@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Diario</title><meta name="robots" content="noindex"><meta name="theme-color" content="#c96a12">
+<link rel="manifest" href="/app/diario/manifest.webmanifest"><link rel="icon" href="/app/diario/icono-192.png"><link rel="apple-touch-icon" href="/app/diario/icono-192.png">
+<style>
+html,body{margin:0;height:100%;background:#f6f4ee;font-family:system-ui,"Segoe UI",sans-serif;color:#1d2433}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
+.conf{max-width:34rem;margin:0 auto;padding:12vh 1.4rem 2rem}
+.conf h1{display:flex;align-items:center;gap:.7rem;margin:0 0 .6rem;font-size:1.7rem}
+.conf h1 img{width:2.6rem;height:2.6rem;border-radius:12px}
+.conf p{color:#4b5263;line-height:1.5}
+.conf input{width:100%;box-sizing:border-box;font:inherit;padding:.7rem .8rem;border-radius:12px;border:1px solid #cfd5df;margin:.4rem 0}
+.conf button,.menu button,.menu a{font:inherit;padding:.6rem 1rem;border-radius:12px;border:1px solid #cfd5df;background:#fff;color:#1d2433;cursor:pointer;text-decoration:none;display:inline-block;margin:.3rem .3rem 0 0}
+.conf .si{background:#c96a12;border-color:#c96a12;color:#fff;font-weight:650}
+.mal{color:#b91c1c}
+.punto{position:fixed;right:max(.4rem,env(safe-area-inset-right));bottom:max(.4rem,env(safe-area-inset-bottom));z-index:5;width:1.9rem;height:1.9rem;border-radius:50%;border:0;background:#c96a12;color:#fff;opacity:.28;font-size:1rem;line-height:1;cursor:pointer}
+.punto:hover,.punto:focus{opacity:.9}
+.menu{position:fixed;right:.6rem;bottom:2.8rem;z-index:6;background:#fff;border-radius:14px;padding:.6rem .7rem .8rem;box-shadow:0 14px 40px rgba(0,0,0,.25);max-width:18rem}
+.menu p{margin:.2rem 0 .3rem;font-size:.85rem;color:#4b5263}
+</style></head><body>
+<script>
+(function () {
+  var A = {"id":"diario","nombre":"Diario"}, K = 'app_' + A.id + '_url', instalar = null;
+  var lee = function () { try { return localStorage.getItem(K) || ''; } catch (e) { return ''; } };
+  var valida = function (u) { return /^https:\/\/script\.google\.com\/(a\/macros\/[^/]+|macros)\/s\/[\w-]+\/(exec|dev)(\?.*)?$/.test(u); };
+  addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); instalar = e; var b = document.getElementById('inst'); if (b) b.hidden = false; });
+  function configurar(error) {
+    document.body.innerHTML = '<div class="conf"><h1><img src="/app/' + A.id + '/icono-192.png" alt="">' + A.nombre + '</h1>' +
+      '<p>Pega el enlace de tu app <b>' + A.nombre + '</b> de Google (el que termina en <code>/exec</code>). Se guarda solo en este dispositivo: no está en la web.</p>' +
+      '<input id="url" type="url" placeholder="https://script.google.com/macros/s/…/exec" value="' + lee().replace(/"/g, '') + '" autocomplete="off">' +
+      (error ? '<p class="mal">' + error + '</p>' : '') +
+      '<p><button class="si" id="ok">Guardar y abrir</button><button id="inst" hidden>📲 Instalar como app</button></p>' +
+      '<p>Para tenerla como app: menú del navegador ⋮ → «Instalar aplicación» o «Añadir a pantalla de inicio».</p></div>';
+    if (instalar) document.getElementById('inst').hidden = false;
+    document.getElementById('inst').onclick = function () { if (instalar) instalar.prompt(); };
+    document.getElementById('ok').onclick = function () {
+      var u = document.getElementById('url').value.trim();
+      if (!valida(u)) return configurar('Ese enlace no parece el de una app de Google Apps Script (https://script.google.com/…/exec).');
+      try { localStorage.setItem(K, u); } catch (e) {}
+      abrir();
+    };
+  }
+  function abrir() {
+    var u = lee(); if (!valida(u)) return configurar();
+    document.body.innerHTML = '<iframe title="' + A.nombre + '" src="' + u + '" allow="clipboard-read; clipboard-write; fullscreen"></iframe>' +
+      '<button class="punto" id="punto" aria-label="Opciones">⋯</button>';
+    document.getElementById('punto').onclick = function () {
+      var m = document.querySelector('.menu'); if (m) { m.remove(); return; }
+      m = document.createElement('div'); m.className = 'menu';
+      m.innerHTML = '<p>Si sale un error de Google o se queda en blanco (pasa a veces con varias cuentas abiertas), ábrela normal.</p>' +
+        '<a href="' + u + '" target="_blank" rel="noopener">↗ Abrir normal</a><button id="rec">↻ Recargar</button><button id="cam">✎ Cambiar enlace</button>' +
+        (instalar ? '<button id="ins">📲 Instalar</button>' : '');
+      document.body.appendChild(m);
+      document.getElementById('rec').onclick = function () { location.reload(); };
+      document.getElementById('cam').onclick = function () { configurar(); };
+      var i = document.getElementById('ins'); if (i) i.onclick = function () { instalar.prompt(); };
+    };
+  }
+  abrir();
+})();
+</script>
+<noscript>Hace falta JavaScript.</noscript>
+</body></html>

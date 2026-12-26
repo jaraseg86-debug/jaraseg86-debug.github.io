@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mates · juegos</title>
+<style>
+  :root { --tinta:#1d2433; --suave:#6b7385; --fondo:#f6f4ee; --borde:#e4dfd2; --azul:#2b59c3; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, "Segoe UI", sans-serif; color: var(--tinta); background: var(--fondo); }
+  header, main { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+  header { padding-top: 48px; padding-bottom: 12px; }
+  h1 { font-size: clamp(30px, 5vw, 46px); margin: 0 0 6px; letter-spacing: -.02em; }
+  header p { margin: 0; color: var(--suave); font-size: 18px; }
+  main { padding-bottom: 48px; }
+  h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: var(--suave); margin: 32px 0 12px; }
+  .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  a.juego { display: flex; gap: 14px; align-items: flex-start; text-decoration: none; color: inherit; background: #fff; border: 1px solid var(--borde); border-radius: 16px; padding: 18px; transition: transform .12s, box-shadow .12s, border-color .12s; }
+  a.juego:hover, a.juego:focus-visible { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(29,36,51,.08); border-color: var(--azul); outline: none; }
+  .con-probar { display: flex; flex-direction: column; gap: 6px; } .con-probar .juego { flex: 1; }
+  .probar { align-self: flex-start; font-size: 15px; font-weight: 600; color: #5f2ea3; background: #f3eefb; border: 1px solid #cdb8ea; border-radius: 10px; padding: 8px 12px; text-decoration: none; } .probar:hover, .probar:focus-visible { background: #e6dbf7; }
+  .ico { font-size: 34px; line-height: 1; }
+  .juego b { display: block; font-size: 19px; margin-bottom: 4px; }
+  .juego span { color: var(--suave); font-size: 15px; line-height: 1.4; }
+  .juego small { display: inline-block; margin-top: 8px; font-size: 13px; color: var(--azul); font-family: ui-monospace, Consolas, monospace; }
+  .volver { margin: 0 0 18px; font-size: 15px; }
+  .volver a { color: var(--azul); text-decoration: none; }
+  .juego em { display: inline-block; margin-left: 8px; font-style: normal; font-size: 12px; color: #1f8a4c; }
+</style>
+</head>
+<body>
+<header><h1>Mates · juegos</h1><p>Para practicar en casa o en clase.</p></header>
+<main>
+<h2>Para practicar</h2>
+<div class='rejilla'>
+<a class='juego' href='/cronos-galeon'><div class='ico'>⛵</div><div><b>Cronos · Galeón</b><span>Repartos, proporcionalidad y porcentajes.</span><br><small>/cronos-galeon</small></div></a>
+<a class='juego' href='/cronos-robots'><div class='ico'>🤖</div><div><b>Cronos · Robots</b><span>Repartos y proporcionalidad.</span><br><small>/cronos-robots</small></div></a>
+<a class='juego' href='/calculadora'><div class='ico'>🧮</div><div><b>Calculadora</b><span>Básica, de dos líneas, de pantalla natural y la nueva: funciona como la tuya y te guía paso a paso.</span><br><small>/calculadora</small></div></a>
+</div>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Probabilidad: simular y contar</title>
+<style>:root{--papel:#fff;--fondo:#FAF9F6;--linea:#E7E3D9;--tinta:#26231F;--suave:#645E55;--tenue:#9E9689;
+--azul:#3B4FA3;--verde:#2D6A4F;--ocre:#9A5B25;--coral:#C04A3B;--morado:#7A4FA3;--turq:#1F7A80;
+--math:'Cambria','Cambria Math',Georgia,serif;--ui:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--ui);background:var(--fondo);color:var(--tinta);line-height:1.5;-webkit-font-smoothing:antialiased;
+background-image:radial-gradient(rgba(100,94,85,.07) 1px,transparent 1px);background-size:24px 24px}
+.page{max-width:1080px;margin:0 auto;padding:22px 18px 60px}
+header.top{margin-bottom:16px}
+header.top h1{font-family:var(--math);font-size:clamp(1.4rem,3vw,1.9rem);font-weight:600;letter-spacing:-.02em}
+header.top p{color:var(--suave);font-size:.92rem;max-width:760px}
+.tabs{display:inline-flex;flex-wrap:wrap;background:rgba(38,35,31,.06);border-radius:999px;padding:3px;margin:10px 0 14px}
+.tabs button{border:none;background:transparent;padding:7px 15px;border-radius:999px;font:600 .88rem var(--ui);color:var(--suave);cursor:pointer}
+.tabs button.on{background:#fff;color:var(--tinta);box-shadow:0 2px 8px rgba(38,35,31,.1)}
+.card{background:var(--papel);border:1px solid var(--linea);border-radius:16px;box-shadow:0 8px 26px rgba(38,35,31,.05);padding:16px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:820px){html:not(.embed) .grid2{grid-template-columns:1fr}}
+@media(max-width:640px){.embed .grid2{grid-template-columns:1fr}}
+.btn{border:1px solid var(--linea);background:#fff;color:var(--tinta);padding:7px 13px;border-radius:10px;font:600 .86rem var(--ui);cursor:pointer}
+.btn:hover{border-color:var(--suave)}
+.btn.pri{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+.btn:disabled{opacity:.4;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.lbl{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--tenue);margin:12px 0 5px}
+.slider{display:grid;grid-template-columns:28px 1fr 56px;gap:8px;align-items:center;margin:6px 0;font-family:var(--math);font-size:1.05rem}
+.slider input{width:100%;accent-color:var(--tinta)}
+.slider output{text-align:right;font-variant-numeric:tabular-nums}
+.math{font-family:var(--math)}
+.big{font-family:var(--math);font-size:1.6rem}
+.opts{display:flex;flex-direction:column;gap:7px}
+.opt{text-align:left;border:1px solid var(--linea);background:#fff;border-radius:12px;padding:8px 12px;font:500 .93rem var(--ui);color:var(--tinta);cursor:pointer}
+.opt:hover{border-color:var(--suave)}
+.opt.bien{border-color:var(--verde);background:rgba(45,106,79,.08)}
+.opt.mal{border-color:var(--coral);opacity:.55;text-decoration:line-through}
+.fb{margin-top:10px;font-size:.9rem;padding:8px 12px;border-radius:10px}
+.fb.ok{background:rgba(45,106,79,.1);color:var(--verde)}.fb.ko{background:rgba(192,74,59,.12);color:#8E2F23}.fb.info{background:rgba(59,79,163,.08);color:#2E3E85}
+details.formato{margin-top:18px;background:#fff;border:1px dashed var(--linea);border-radius:12px;padding:8px 14px;font-size:.86rem;color:var(--suave)}
+details.formato summary{cursor:pointer;font-weight:600}
+details.formato pre{margin-top:8px;white-space:pre-wrap;font:12.5px/1.5 Consolas,Menlo,monospace;color:var(--tinta);background:var(--fondo);padding:10px;border-radius:8px}
+.nota{font-size:.85rem;color:var(--suave);margin-top:8px}
+svg text{font-family:var(--math)}
+input.txt{font:1rem var(--math);padding:7px 10px;border:1px solid var(--linea);border-radius:10px;width:100%;background:#fff;color:var(--tinta)}
+.chip{display:inline-block;border:1px solid var(--linea);border-radius:999px;padding:3px 10px;font-size:.82rem;background:#fff;cursor:pointer;margin:2px}
+.chip.on{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+
+/* Incrustada en los apuntes (caja :::visual) */
+.embed body{background:transparent;background-image:none}
+.embed header.top,.embed details.formato{display:none}
+.embed .page{max-width:none;padding:2px 2px 10px}
+.embed .card{box-shadow:none}
+
+.lienzo{width:100%;height:auto;display:block;background:#fff;border-radius:12px;user-select:none}
+.ultimo{font-size:2.6rem;text-align:center;min-height:3.4rem;font-family:var(--math)}
+.cont{font-family:var(--math);font-size:1.05rem}
+.hoja{cursor:pointer}
+</style></head><body>
+<div class="page">
+<header class="top"><h1>Probabilidad: simular y contar</h1>
+<p>Con pocas tiradas, cualquier cosa; con muchas, la <b>frecuencia relativa se acerca a la probabilidad</b>. Y con el <b>diagrama de árbol</b>, las probabilidades de cada camino se multiplican y las de los caminos que nos interesan se suman.</p></header>
+<div class="tabs" id="modos"></div>
+<div id="vista"></div>
+<details class="formato"><summary>Cómo se definiría (formato de texto para la IA)</summary><pre>## simulador · Suma de dos dados
+experimento: dados · caras: 6 · dados: 2
+suceso: suma = 7
+
+## simulador · Urna
+experimento: urna · roja 5, azul 3, verde 2
+? En 1000 tiradas, ¿qué suma saldrá más? | 7 | 12 | Todas igual | 2
+
+## árbol · Dos bolas de una urna
+urna: roja 3, azul 2, verde 1
+extracciones: 2
+reemplazo: no
+pregunta: P(las dos del mismo color)</pre></details>
+</div>
+<script>/* Modo incrustado: la caja :::visual de los apuntes pasa #{"vista":…,"texto":…,"id":…} */
+var EMBED=null;try{if(location.hash.length>2)EMBED=JSON.parse(decodeURIComponent(location.hash.slice(1)))}catch(e){}
+function cfg(k){if(!EMBED||!EMBED.texto)return null;var m=EMBED.texto.match(new RegExp('^\\s*(?:'+k+')\\s*:\\s*(.+)$','im'));return m?m[1].trim():null}
+function lista(k){var v=cfg(k);return v?v.split(/\s*[;|]\s*/).filter(Boolean):null}
+if(EMBED){document.documentElement.classList.add('embed');
+  var avisaAltura=function(){try{parent.postMessage({visAltura:Math.ceil(document.body.getBoundingClientRect().height),id:EMBED.id},'*')}catch(e){}};
+  addEventListener('load',function(){avisaAltura();if(window.ResizeObserver)new ResizeObserver(avisaAltura).observe(document.body);setTimeout(avisaAltura,600)});}
+var NS='http://www.w3.org/2000/svg';
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function S(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function fmt(n,d){if(d==null)d=2;var r=Math.round(n*Math.pow(10,d))/Math.pow(10,d);if(Object.is(r,-0))r=0;return String(r).replace('.',',').replace('-','−')}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function lerp(a,b,t){return a+(b-a)*t}
+function anima(ms,fn,fin){var t0=performance.now();function f(t){var k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;fn(e);if(k<1)requestAnimationFrame(f);else if(fin)fin()}requestAnimationFrame(f)}
+function $(s,r){return (r||document).querySelector(s)}
+function tabs(cont,nombres,alCambiar,claves){if(EMBED&&claves&&claves.indexOf(EMBED.vista)>=0){cont.style.display='none';alCambiar(claves.indexOf(EMBED.vista));return}cont.innerHTML='';nombres.forEach(function(n,i){var b=el('button',i?'':'on',n);b.onclick=function(){cont.querySelectorAll('button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');alCambiar(i)};cont.appendChild(b)});alCambiar(0)}
+function frac(n,d){var g=function(a,b){return b?g(b,a%b):Math.abs(a)};var k=g(n,d)||1;n/=k;d/=k;if(d<0){n=-n;d=-d}return d===1?fmt(n):fmt(n)+'/'+d}
+
+function F(n,d){return {n:n,d:d}}
+function fm(a,b){return F(a.n*b.n,a.d*b.d)}
+function fs(a,b){return F(a.n*b.d+b.n*a.d,a.d*b.d)}
+function ft(a){return frac(a.n,a.d)}
+/* ===================== SIMULADOR ===================== */
+var COLORES=[['Roja','🔴','#C04A3B'],['Azul','🔵','#3B4FA3'],['Verde','🟢','#2D6A4F'],['Amarilla','🟡','#C9A227']];
+var CFG={tipo:'dado',caras:6,dados:2,urna:[3,2,0,0]};
+(function(){var e=cfg('experimento');if(e){e=e.toLowerCase();CFG.tipo=/moneda/.test(e)?'moneda':/urna/.test(e)?'urna':'dado'}
+  if(cfg('caras'))CFG.caras=parseInt(cfg('caras'),10)||6;if(cfg('dados'))CFG.dados=parseInt(cfg('dados'),10)===1?1:2;
+  if(cfg('urna')&&CFG.tipo==='urna'){var u=cfg('urna').split(/[\s,]+/).map(Number).slice(0,4);while(u.length<4)u.push(0);CFG.urna=u}})();
+function experimento(){
+  if(CFG.tipo==='moneda')return{n:'Moneda',res:['Cara','Cruz'],p:[1,1],ico:['🙂','✖️'],tira:function(){return Math.random()<.5?0:1}};
+  if(CFG.tipo==='dado'){var k=CFG.caras;
+    if(CFG.dados===1)return{n:'Dado de '+k+' caras',res:Array.from({length:k},function(_,i){return String(i+1)}),p:Array(k).fill(1),tira:function(){return Math.floor(Math.random()*k)}};
+    var res=[],p=[];for(var s=2;s<=2*k;s++){res.push(String(s));p.push(Math.min(s-1,2*k+1-s))}
+    return{n:'Suma de dos dados de '+k+' caras',res:res,p:p,suma:true,tira:function(){return Math.floor(Math.random()*k)+Math.floor(Math.random()*k)}}}
+  var idx=[],p2=[];CFG.urna.forEach(function(c,i){if(c>0){idx.push(i);p2.push(c)}});var tot=p2.reduce(function(a,b){return a+b},0);
+  return{n:'Urna',res:idx.map(function(i){return COLORES[i][0]}),ico:idx.map(function(i){return COLORES[i][1]}),col:idx.map(function(i){return COLORES[i][2]}),p:p2,
+    tira:function(){var r=Math.random()*tot;for(var j=0;j<p2.length;j++){r-=p2[j];if(r<0)return j}return p2.length-1}};
+}
+function vistaSim(){
+  var v=$('#vista');v.innerHTML='';var g=el('div','grid2');v.appendChild(g);var iz=el('div','card'),de=el('div','card');g.appendChild(iz);g.appendChild(de);
+  var svg=S('svg',{class:'lienzo',viewBox:'0 0 640 330'},iz),svg2=S('svg',{class:'lienzo',viewBox:'0 0 640 190'},iz);svg2.style.marginTop='10px';
+  de.innerHTML='<div class="lbl" style="margin-top:0">Experimento</div><div id="exps"></div><div id="conf"></div><div class="ultimo" id="ult"></div>'+
+   '<div class="btns"><button class="btn pri" data-n="1">Tirar 1</button><button class="btn" data-n="10">10</button><button class="btn" data-n="100">100</button><button class="btn" data-n="1000">1000</button><button class="btn" id="rs">↺</button></div>'+
+   '<div class="cont" id="cont" style="margin-top:10px"></div><div class="nota">Toca una barra para elegir el suceso que se sigue abajo.</div><div class="lbl">🤔 Predecir</div><div id="pred"></div>';
+  var E,suc,cnt,hist,n;
+  function chips(c,items,cur,fn){c.innerHTML='';items.forEach(function(it){var b=el('span','chip'+(it[0]===cur?' on':''),it[1]);b.onclick=function(){fn(it[0])};c.appendChild(b)})}
+  function config(){
+    chips($('#exps'),[['moneda','Moneda'],['dado','Dados'],['urna','Urna']],CFG.tipo,function(t){CFG.tipo=t;config()});
+    var c=$('#conf');c.innerHTML='';
+    if(CFG.tipo==='dado'){var a=el('div');a.innerHTML='<div class="lbl">Caras</div>';var ca=el('div');chips(ca,[4,6,8,10,12,20].map(function(k){return[k,k+' caras']}),CFG.caras,function(k){CFG.caras=k;config()});a.appendChild(ca);
+      var b=el('div');b.innerHTML='<div class="lbl">Cuántos dados</div>';var cb=el('div');chips(cb,[[1,'Uno'],[2,'Dos (sumar)']],CFG.dados,function(k){CFG.dados=k;config()});b.appendChild(cb);c.appendChild(a);c.appendChild(b)}
+    if(CFG.tipo==='urna'){var u=el('div');u.innerHTML='<div class="lbl">Bolas de cada color</div>';var gr=el('div');gr.style.cssText='display:grid;grid-template-columns:repeat(4,1fr);gap:6px';
+      COLORES.forEach(function(col,i){var w=el('label');w.style.cssText='font-size:.82rem;color:var(--suave)';w.textContent=col[1]+' '+col[0];var inp=el('input','txt');inp.type='number';inp.min=0;inp.max=20;inp.value=CFG.urna[i];
+        inp.oninput=function(){var x=clamp(parseInt(inp.value,10)||0,0,20);var nu=CFG.urna.slice();nu[i]=x;if(nu.some(function(y){return y>0})){CFG.urna=nu;reset()}};w.appendChild(inp);gr.appendChild(w)});u.appendChild(gr);c.appendChild(u)}
+    reset();
+  }
+  function reset(){E=experimento();cnt=E.res.map(function(){return 0});hist=[];n=0;
+    suc=E.suma?E.res.indexOf(String(CFG.caras+1)):E.p.indexOf(Math.max.apply(null,E.p));if(suc<0)suc=0;$('#ult').textContent='';dib();pred()}
+  function tirar(k){var r;for(var i=0;i<k;i++){r=E.tira();cnt[r]++;n++;if(n<=20||n%Math.ceil(n/200)===0)hist.push([n,cnt[suc]/n])}
+    $('#ult').textContent=E.ico?E.ico[r]+' '+E.res[r]:(E.suma?'Suma ':'')+E.res[r];dib()}
+  function dib(){
+    var tot=E.p.reduce(function(s,x){return s+x},0),m=E.res.length,W=560/m,maxP=Math.max.apply(null,E.p)/tot,top=Math.min(1,Math.ceil(Math.max(maxP*1.6,.2)*20)/20);
+    svg.innerHTML='';var Y=function(f){return 280-f/top*240};
+    for(var t=0;t<=4;t++){var f=top*t/4;S('line',{x1:50,x2:620,y1:Y(f),y2:Y(f),stroke:'#EEEAE1'},svg);S('text',{x:44,y:Y(f)+4,'text-anchor':'end','font-size':12,fill:'#9E9689'},svg).textContent=fmt(f*100,0)+' %'}
+    E.res.forEach(function(r,i){var x=55+i*W,fr=n?cnt[i]/n:0,p=E.p[i]/tot,col=E.col?E.col[i]:(i===suc?'#9A5B25':'#3B4FA3');
+      var gb=S('g',{style:'cursor:pointer'},svg);
+      S('rect',{x:x,y:30,width:W,height:280,fill:'transparent'},gb);
+      S('rect',{x:x+W*.15,y:Y(fr),width:W*.7,height:280-Y(fr),rx:4,fill:col,'fill-opacity':i===suc?.95:.55,stroke:i===suc?'#26231F':'none','stroke-width':2},gb);
+      S('line',{x1:x+W*.05,x2:x+W*.95,y1:Y(p),y2:Y(p),stroke:'#C04A3B','stroke-width':2.5,'stroke-dasharray':'6 4'},gb);
+      S('text',{x:x+W/2,y:300,'text-anchor':'middle','font-size':m>12?11:m>8?13:15,fill:'#26231F','font-weight':i===suc?700:400},gb).textContent=r;
+      if(n&&m<=16)S('text',{x:x+W/2,y:Y(fr)-6,'text-anchor':'middle','font-size':11,fill:'#645E55'},gb).textContent=cnt[i];
+      gb.onclick=function(){suc=i;hist=[];dib()}});
+    S('text',{x:620,y:20,'text-anchor':'end','font-size':13,fill:'#C04A3B'},svg).textContent='- - probabilidad';
+    S('text',{x:620,y:38,'text-anchor':'end','font-size':13,fill:'#645E55'},svg).textContent='▮ frecuencia relativa';
+    svg2.innerHTML='';var p=E.p[suc]/tot,N=Math.max(10,n),LX=function(k){return 50+Math.log10(k)/Math.log10(N)*560},LY=function(f){return 160-f/Math.max(top,p*1.5)*140};
+    S('line',{x1:50,x2:615,y1:LY(p),y2:LY(p),stroke:'#C04A3B','stroke-width':2,'stroke-dasharray':'6 4'},svg2);
+    S('line',{x1:50,x2:615,y1:160,y2:160,stroke:'#26231F'},svg2);
+    [1,10,100,1000,10000,100000].forEach(function(k){if(k<=N)S('text',{x:LX(k),y:178,'text-anchor':'middle','font-size':12,fill:'#9E9689'},svg2).textContent=k});
+    if(hist.length)S('polyline',{points:hist.map(function(h){return LX(h[0]).toFixed(1)+','+LY(h[1]).toFixed(1)}).join(' '),fill:'none',stroke:'#9A5B25','stroke-width':2.5},svg2);
+    var nom=(E.suma?'suma ':'')+E.res[suc];
+    S('text',{x:56,y:16,'font-size':13,fill:'#645E55'},svg2).textContent='Frecuencia relativa de «'+nom+'» según el número de tiradas'+(hist.length?'':' (se empieza a seguir al tirar)');
+    $('#cont').innerHTML=E.n+'<br>n = '+n+(n?' · fr(«'+nom+'») = '+cnt[suc]+'/'+n+' = '+fmt(cnt[suc]/n,3):'')+'<br>P(«'+nom+'») = '+frac(E.p[suc],tot)+' ≈ '+fmt(p,3);
+  }
+  de.querySelectorAll('[data-n]').forEach(function(b){b.onclick=function(){tirar(+b.dataset.n)}});
+  $('#rs').onclick=reset;
+  function pred(){var c=$('#pred');c.innerHTML='';var Q;
+    if(CFG.tipo==='moneda')Q=['Han salido 5 caras seguidas. La siguiente…',['Tiene la misma probabilidad de ser cara o cruz','Es más probable que sea cruz','Es más probable que sea cara'],'La moneda no tiene memoria: cada tirada es independiente.',1];
+    else if(CFG.tipo==='dado'&&CFG.dados===1)Q=['Con un dado de '+CFG.caras+' caras, en 1000 tiradas, ¿qué número saldrá más?',['Todos más o menos igual','El '+CFG.caras,'El 1'],'Cada cara tiene probabilidad 1/'+CFG.caras+': a la larga, todas salen más o menos lo mismo.',1000];
+    else if(CFG.tipo==='dado')Q=['Con dos dados de '+CFG.caras+' caras, en 1000 tiradas, ¿qué suma saldrá más?',[String(CFG.caras+1),String(2*CFG.caras),'2','Todas igual'],'La suma '+(CFG.caras+1)+' se puede formar de '+CFG.caras+' maneras; 2 y '+(2*CFG.caras)+', solo de una.',1000];
+    else{var mx=Math.max.apply(null,E.p),gan=E.res.filter(function(_,i){return E.p[i]===mx}),todos=gan.length===E.res.length;
+      var buena=todos?'Todos igual':gan.length===1?'La '+gan[0].toLowerCase():'Empatan '+gan.join(' y ').toLowerCase();
+      var ops=[buena].concat(E.res.filter(function(r){return gan.indexOf(r)<0||gan.length>1}).map(function(r){return 'La '+r.toLowerCase()})).concat(todos?[]:['Todos igual']);
+      ops=ops.filter(function(o,i){return ops.indexOf(o)===i}).slice(0,4);
+      Q=['En 1000 extracciones (devolviendo la bola), ¿qué color saldrá más?',ops,E.res.map(function(r,i){return 'P('+r.toLowerCase()+') = '+frac(E.p[i],E.p.reduce(function(a,b){return a+b},0))}).join(', ')+'.',1000]}
+    var t=el('div','',Q[0]);t.style.fontWeight=600;c.appendChild(t);var os=el('div','opts');os.style.marginTop='8px';
+    Q[1].slice().sort(function(){return Math.random()-.5}).forEach(function(o){var b=el('button','opt',o);b.onclick=function(){if(os.dataset.h)return;os.dataset.h=1;
+      cnt=E.res.map(function(){return 0});hist=[];n=0;tirar(Q[3]);var ok=o===Q[1][0];b.classList.add(ok?'bien':'mal');if(!ok)os.querySelectorAll('.opt').forEach(function(x){if(x.textContent===Q[1][0])x.classList.add('bien')});
+      c.appendChild(el('div','fb '+(ok?'ok':'ko'),(ok?'¡Eso es! ':'No. ')+Q[2]))};os.appendChild(b)});c.appendChild(os)}
+  config();
+}
+/* ===================== ÁRBOL ===================== */
+function vistaArbol(){
+  var v=$('#vista');v.innerHTML='';var g=el('div','grid2');v.appendChild(g);var iz=el('div','card'),de=el('div','card');g.appendChild(iz);g.appendChild(de);
+  var svg=S('svg',{class:'lienzo',viewBox:'0 0 640 460'},iz);
+  de.innerHTML='<div class="lbl" style="margin-top:0">Urna · sacamos 2 bolas</div><div id="urnaA" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"></div><div id="rep" style="margin-top:8px"></div><div class="lbl">Paso a paso</div><div class="paso" id="paso" style="min-height:3em"></div>'+
+    '<div class="btns"><button class="btn" id="at">‹ Atrás</button><button class="btn pri" id="sg">Siguiente ›</button></div><div class="lbl">Toca las ramas finales del suceso</div><div class="cont" id="suma"></div>';
+  var rep=false,paso=0,sel={},U=[3,2,0];
+  if(cfg('urna')){var uu=cfg('urna').split(/[\s,]+/).map(Number).slice(0,3);while(uu.length<3)uu.push(0);U=uu}
+  if(cfg('reemplazo'))rep=/^(s|si|sí|con)/i.test(cfg('reemplazo'));
+  COLORES.slice(0,3).forEach(function(col,i){var w=el('label');w.style.cssText='font-size:.82rem;color:var(--suave)';w.textContent=col[1]+' '+col[0];var inp=el('input','txt');inp.type='number';inp.min=0;inp.max=12;inp.value=U[i];
+    inp.oninput=function(){var x=clamp(parseInt(inp.value,10)||0,0,12),nu=U.slice();nu[i]=x;if(nu.filter(function(y){return y>0}).length>=1&&nu.reduce(function(a,b){return a+b},0)>=2){U=nu;sel={};dib()}};w.appendChild(inp);$('#urnaA').appendChild(w)});
+  [['Sin devolver la bola',false],['Devolviéndola',true]].forEach(function(x,i){var c=el('span','chip'+(x[1]===rep?' on':''),x[0]);c.onclick=function(){$('#rep').querySelectorAll('.chip').forEach(function(y){y.classList.remove('on')});c.classList.add('on');rep=x[1];sel={};dib()};$('#rep').appendChild(c)});
+  function dib(){
+    svg.innerHTML='';var cols=[0,1,2].filter(function(i){return U[i]>0}),T=U.reduce(function(a,b){return a+b},0),k=cols.length;
+    var n1=cols.map(function(i){var r=U.slice();if(!rep)r[i]--;var t=r.reduce(function(a,b){return a+b},0);return{i:i,p:F(U[i],T),h:cols.map(function(j){return{i:j,p:F(r[j],t)}})}});
+    var root=[50,230],H=440,leafGap=Math.min(110,(H-20)/(k*k)),l1Gap=leafGap*k;
+    S('circle',{cx:root[0],cy:root[1],r:8,fill:'#26231F'},svg);
+    n1.forEach(function(a,ia){var y1=root[1]+(ia-(k-1)/2)*l1Gap,p1=[220,y1],ca=COLORES[a.i][2];
+      if(paso>=1){S('line',{x1:root[0],y1:root[1],x2:p1[0]-14,y2:p1[1],stroke:ca,'stroke-width':2.5},svg);
+        S('text',{x:(root[0]+p1[0])/2,y:(root[1]+p1[1])/2-8,'text-anchor':'middle','font-size':16,fill:ca},svg).textContent=a.p.n+'/'+a.p.d;
+        S('circle',{cx:p1[0],cy:p1[1],r:13,fill:ca},svg)}
+      a.h.forEach(function(b,ib){var y2=y1+(ib-(k-1)/2)*leafGap,p2=[410,y2],cb=COLORES[b.i][2],key=a.i+'-'+b.i,pp=fm(a.p,b.p),cero=!b.p.n;
+        if(paso>=2){S('line',{x1:p1[0]+14,y1:p1[1],x2:p2[0]-11,y2:p2[1],stroke:cb,'stroke-width':2.2,'stroke-opacity':cero?.25:1},svg);
+          S('text',{x:p1[0]+(p2[0]-p1[0])*.66,y:p1[1]+(p2[1]-p1[1])*.66-6,'text-anchor':'middle','font-size':14,fill:cb,opacity:cero?.4:1},svg).textContent=b.p.n+'/'+b.p.d;
+          S('circle',{cx:p2[0],cy:p2[1],r:10,fill:cb,'fill-opacity':cero?.25:1},svg)}
+        if(paso>=3){var hoja=S('g',{class:'hoja'},svg);
+          S('rect',{x:432,y:y2-Math.min(17,leafGap/2-2),width:200,height:Math.min(34,leafGap-4),rx:9,fill:sel[key]?'#FFF3D6':'#FAF9F6',stroke:sel[key]?'#9A5B25':'#E7E3D9','stroke-width':sel[key]?2:1},hoja);
+          S('text',{x:532,y:y2+5,'text-anchor':'middle','font-size':Math.min(15,leafGap*.38)},hoja).textContent=COLORES[a.i][1]+COLORES[b.i][1]+'  '+a.p.n+'/'+a.p.d+' · '+b.p.n+'/'+b.p.d+' = '+(cero?'0':ft(pp));
+          hoja.onclick=function(){sel[key]=!sel[key];dib()}}})});
+    var nombres=cols.map(function(i){return U[i]+' '+COLORES[i][0].toLowerCase()+(U[i]>1?(COLORES[i][0]==='Azul'?'es':'s'):'')}).join(', ');
+    var Tx=['Urna con '+nombres+' ('+T+' bolas). Sacamos dos, una detrás de otra.','1.ª extracción: cada color, sus bolas entre el total ('+T+').',
+      rep?'Devolvemos la bola: la 2.ª extracción es igual que la 1.ª.':'Sin devolverla: queda una bola menos ('+(T-1)+') y una menos del color que ha salido.',
+      'Cada camino: se <b>multiplican</b> sus probabilidades. Toca los caminos del suceso que buscas: se <b>suman</b>.'][paso];
+    $('#paso').innerHTML='<b>'+(paso+1)+'/4.</b> '+Tx;
+    var tot=F(0,1),parts=[];n1.forEach(function(a){a.h.forEach(function(b){if(sel[a.i+'-'+b.i]&&b.p.n){var pp=fm(a.p,b.p);tot=fs(tot,pp);parts.push(ft(pp))}})});
+    $('#suma').innerHTML=paso<3?'<span class="nota">(Al final del paso a paso)</span>':parts.length?'P = '+parts.join(' + ')+' = <b>'+ft(tot)+'</b>':'<span class="nota">Por ejemplo: las dos del mismo color.</span>';
+    $('#at').disabled=!paso;$('#sg').disabled=paso===3;
+  }
+  $('#sg').onclick=function(){paso++;dib()};$('#at').onclick=function(){paso--;dib()};
+  dib();
+}
+tabs($('#modos'),['Simulador','Diagrama de árbol'],function(i){i?vistaArbol():vistaSim()},['simulador','arbol']);
+</script></body></html>

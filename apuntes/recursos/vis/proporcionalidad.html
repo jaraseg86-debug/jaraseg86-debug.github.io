@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proporcionalidad y porcentajes</title>
+<style>:root{--papel:#fff;--fondo:#FAF9F6;--linea:#E7E3D9;--tinta:#26231F;--suave:#645E55;--tenue:#9E9689;
+--azul:#3B4FA3;--verde:#2D6A4F;--ocre:#9A5B25;--coral:#C04A3B;--morado:#7A4FA3;--turq:#1F7A80;
+--math:'Cambria','Cambria Math',Georgia,serif;--ui:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--ui);background:var(--fondo);color:var(--tinta);line-height:1.5;-webkit-font-smoothing:antialiased;
+background-image:radial-gradient(rgba(100,94,85,.07) 1px,transparent 1px);background-size:24px 24px}
+.page{max-width:1080px;margin:0 auto;padding:22px 18px 60px}
+header.top{margin-bottom:16px}
+header.top h1{font-family:var(--math);font-size:clamp(1.4rem,3vw,1.9rem);font-weight:600;letter-spacing:-.02em}
+header.top p{color:var(--suave);font-size:.92rem;max-width:760px}
+.tabs{display:inline-flex;flex-wrap:wrap;background:rgba(38,35,31,.06);border-radius:999px;padding:3px;margin:10px 0 14px}
+.tabs button{border:none;background:transparent;padding:7px 15px;border-radius:999px;font:600 .88rem var(--ui);color:var(--suave);cursor:pointer}
+.tabs button.on{background:#fff;color:var(--tinta);box-shadow:0 2px 8px rgba(38,35,31,.1)}
+.card{background:var(--papel);border:1px solid var(--linea);border-radius:16px;box-shadow:0 8px 26px rgba(38,35,31,.05);padding:16px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:820px){html:not(.embed) .grid2{grid-template-columns:1fr}}
+@media(max-width:640px){.embed .grid2{grid-template-columns:1fr}}
+.btn{border:1px solid var(--linea);background:#fff;color:var(--tinta);padding:7px 13px;border-radius:10px;font:600 .86rem var(--ui);cursor:pointer}
+.btn:hover{border-color:var(--suave)}
+.btn.pri{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+.btn:disabled{opacity:.4;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.lbl{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--tenue);margin:12px 0 5px}
+.slider{display:grid;grid-template-columns:28px 1fr 56px;gap:8px;align-items:center;margin:6px 0;font-family:var(--math);font-size:1.05rem}
+.slider input{width:100%;accent-color:var(--tinta)}
+.slider output{text-align:right;font-variant-numeric:tabular-nums}
+.math{font-family:var(--math)}
+.big{font-family:var(--math);font-size:1.6rem}
+.opts{display:flex;flex-direction:column;gap:7px}
+.opt{text-align:left;border:1px solid var(--linea);background:#fff;border-radius:12px;padding:8px 12px;font:500 .93rem var(--ui);color:var(--tinta);cursor:pointer}
+.opt:hover{border-color:var(--suave)}
+.opt.bien{border-color:var(--verde);background:rgba(45,106,79,.08)}
+.opt.mal{border-color:var(--coral);opacity:.55;text-decoration:line-through}
+.fb{margin-top:10px;font-size:.9rem;padding:8px 12px;border-radius:10px}
+.fb.ok{background:rgba(45,106,79,.1);color:var(--verde)}.fb.ko{background:rgba(192,74,59,.12);color:#8E2F23}.fb.info{background:rgba(59,79,163,.08);color:#2E3E85}
+details.formato{margin-top:18px;background:#fff;border:1px dashed var(--linea);border-radius:12px;padding:8px 14px;font-size:.86rem;color:var(--suave)}
+details.formato summary{cursor:pointer;font-weight:600}
+details.formato pre{margin-top:8px;white-space:pre-wrap;font:12.5px/1.5 Consolas,Menlo,monospace;color:var(--tinta);background:var(--fondo);padding:10px;border-radius:8px}
+.nota{font-size:.85rem;color:var(--suave);margin-top:8px}
+svg text{font-family:var(--math)}
+input.txt{font:1rem var(--math);padding:7px 10px;border:1px solid var(--linea);border-radius:10px;width:100%;background:#fff;color:var(--tinta)}
+.chip{display:inline-block;border:1px solid var(--linea);border-radius:999px;padding:3px 10px;font-size:.82rem;background:#fff;cursor:pointer;margin:2px}
+.chip.on{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+
+/* Incrustada en los apuntes (caja :::visual) */
+.embed body{background:transparent;background-image:none}
+.embed header.top,.embed details.formato{display:none}
+.embed .page{max-width:none;padding:2px 2px 10px}
+.embed .card{box-shadow:none}
+
+.lienzo{width:100%;height:auto;display:block;background:#fff;border-radius:12px}
+.paso{font-size:.95rem;margin:8px 0 10px;min-height:3em}
+.res{font-family:var(--math);font-size:1.4rem;margin-top:8px}
+.campos{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.campos label{font-size:.8rem;color:var(--suave)}
+.campos{grid-template-columns:repeat(3,1fr)}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.1;margin:0 3px}.fr i{font-style:normal}.fr i:first-child{border-bottom:1.6px solid currentColor;padding:0 4px}
+.res{min-height:3.4rem}
+</style></head><body>
+<div class="page">
+<header class="top"><h1>Proporcionalidad y porcentajes</h1>
+<p>La <b>tabla</b> con sus flechas para distinguir directa e inversa, y la <b>barra del 100 %</b>: porcentajes con la proporción P/T = r/100 y aumentos y descuentos con el índice de variación.</p></header>
+<div class="tabs" id="modos"></div>
+<div id="vista"></div>
+<details class="formato"><summary>Cómo se definiría (formato de texto para la IA)</summary><pre>## tabla · Grifos que llenan un depósito
+magnitudes: grifos | horas
+tipo: inversa
+datos: 2 = 12 ; 3 = 8 ; 6 = ?
+
+## porcentaje · El 15 % de 80
+tipo: proporción       (proporción · aumento · descuento)
+datos: T = 80 ; r = 15
+busca: P
+
+## porcentaje · Rebajas
+tipo: descuento
+datos: F = 60 ; r = 25
+busca: I</pre></details>
+</div>
+<script>/* Modo incrustado: la caja :::visual de los apuntes pasa #{"vista":…,"texto":…,"id":…} */
+var EMBED=null;try{if(location.hash.length>2)EMBED=JSON.parse(decodeURIComponent(location.hash.slice(1)))}catch(e){}
+function cfg(k){if(!EMBED||!EMBED.texto)return null;var m=EMBED.texto.match(new RegExp('^\\s*(?:'+k+')\\s*:\\s*(.+)$','im'));return m?m[1].trim():null}
+function lista(k){var v=cfg(k);return v?v.split(/\s*[;|]\s*/).filter(Boolean):null}
+if(EMBED){document.documentElement.classList.add('embed');
+  var avisaAltura=function(){try{parent.postMessage({visAltura:Math.ceil(document.body.getBoundingClientRect().height),id:EMBED.id},'*')}catch(e){}};
+  addEventListener('load',function(){avisaAltura();if(window.ResizeObserver)new ResizeObserver(avisaAltura).observe(document.body);setTimeout(avisaAltura,600)});}
+var NS='http://www.w3.org/2000/svg';
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function S(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function fmt(n,d){if(d==null)d=2;var r=Math.round(n*Math.pow(10,d))/Math.pow(10,d);if(Object.is(r,-0))r=0;return String(r).replace('.',',').replace('-','−')}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function lerp(a,b,t){return a+(b-a)*t}
+function anima(ms,fn,fin){var t0=performance.now();function f(t){var k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;fn(e);if(k<1)requestAnimationFrame(f);else if(fin)fin()}requestAnimationFrame(f)}
+function $(s,r){return (r||document).querySelector(s)}
+function tabs(cont,nombres,alCambiar,claves){if(EMBED&&claves&&claves.indexOf(EMBED.vista)>=0){cont.style.display='none';alCambiar(claves.indexOf(EMBED.vista));return}cont.innerHTML='';nombres.forEach(function(n,i){var b=el('button',i?'':'on',n);b.onclick=function(){cont.querySelectorAll('button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');alCambiar(i)};cont.appendChild(b)});alCambiar(0)}
+function frac(n,d){var g=function(a,b){return b?g(b,a%b):Math.abs(a)};var k=g(n,d)||1;n/=k;d/=k;if(d<0){n=-n;d=-d}return d===1?fmt(n):fmt(n)+'/'+d}
+
+function flecha(svg,x1,x2,y,arriba,txt,col){
+  var h=arriba?-34:34,d='M'+x1+' '+y+' C'+x1+' '+(y+h)+' '+x2+' '+(y+h)+' '+x2+' '+y;
+  var p=S('path',{d:d,fill:'none',stroke:col,'stroke-width':2,'marker-end':'url(#pt'+col.slice(1)+')','stroke-dasharray':400,'stroke-dashoffset':400},svg);
+  p.style.transition='stroke-dashoffset .8s';requestAnimationFrame(function(){requestAnimationFrame(function(){p.style.strokeDashoffset=0})});
+  S('text',{x:(x1+x2)/2,y:y+h*.95+(arriba?-4:14),'text-anchor':'middle','font-size':16,fill:col,'font-weight':600},svg).textContent=txt;
+}
+function puntas(svg,cols){var d=S('defs',{},svg);cols.forEach(function(c){var m=S('marker',{id:'pt'+c.slice(1),viewBox:'0 0 10 10',refX:8,refY:5,markerWidth:7,markerHeight:7,orient:'auto'},d);S('path',{d:'M0 0L10 5L0 10z',fill:c},m)})}
+/* ===================== TABLA ===================== */
+function bonito(a,b){var r=a/b;return Math.abs(r*100-Math.round(r*100))<1e-9?fmt(r):frac(a,b)}
+var TABLAS=[
+ {n:'Fruta (directa)',m:['kg','€'],tipo:'directa',d:[[2,3],[5,7.5],[8,null]]},
+ {n:'Grifos (inversa)',m:['grifos','horas'],tipo:'inversa',d:[[2,12],[3,8],[6,null]]},
+ {n:'Coche (directa)',m:['horas','km'],tipo:'directa',d:[[2,180],[3,270],[5,null]]},
+ {n:'Obreros (inversa)',m:['obreros','días'],tipo:'inversa',d:[[4,15],[6,10],[12,null]]}];
+function vistaTabla(){
+  var v=$('#vista');v.innerHTML='';var g=el('div','grid2');v.appendChild(g);var iz=el('div','card'),de=el('div','card');g.appendChild(iz);g.appendChild(de);
+  var svg=S('svg',{class:'lienzo',viewBox:'0 0 640 320'},iz);
+  de.innerHTML='<div class="lbl" style="margin-top:0">Situación</div><div id="sits"></div><div class="lbl">Paso a paso</div><div class="paso" id="paso"></div><div id="preg"></div><div class="btns" style="margin-top:8px"><button class="btn" id="at">‹ Atrás</button><button class="btn pri" id="sg">Siguiente ›</button></div>';
+  var t=0,paso=0,elegido=null;
+  TABLAS.forEach(function(x,i){var c=el('span','chip'+(i?'':' on'),x.n);c.onclick=function(){$('#sits').querySelectorAll('.chip').forEach(function(y){y.classList.remove('on')});c.classList.add('on');t=i;paso=0;elegido=null;dib()};$('#sits').appendChild(c)});
+  function dib(){
+    var T=TABLAS[t],d=T.d,k=T.tipo==='directa'?d[0][1]/d[0][0]:d[0][0]*d[0][1],falta=T.tipo==='directa'?d[2][0]*k:k/d[2][0];
+    svg.innerHTML='';puntas(svg,['#3B4FA3','#9A5B25','#2D6A4F']);
+    var X0=170,CW=140,Y=[110,190],H=58;
+    T.m.forEach(function(m,r){S('rect',{x:30,y:Y[r]-H/2,width:130,height:H,fill:'#FAF9F6',stroke:'#E7E3D9'},svg);S('text',{x:95,y:Y[r]+6,'text-anchor':'middle','font-size':18,fill:'#645E55'},svg).textContent=m});
+    d.forEach(function(c,j){[0,1].forEach(function(r){var val=c[r];var x=X0+j*CW;
+      S('rect',{x:x,y:Y[r]-H/2,width:CW,height:H,fill:val===null&&paso<3?'#FFF6EC':'#fff',stroke:'#E7E3D9'},svg);
+      S('text',{x:x+CW/2,y:Y[r]+8,'text-anchor':'middle','font-size':24,fill:val===null?'#9A5B25':'#26231F','font-weight':val===null?700:400},svg).textContent=val===null?(paso>=3?fmt(falta):'?'):fmt(val)})});
+    if(paso>=1&&paso<3){var x1=X0+CW/2,x2=X0+CW*1.5;
+      flecha(svg,x1,x2,Y[0]-H/2,true,'× '+bonito(d[1][0],d[0][0]),'#3B4FA3');flecha(svg,x1,x2,Y[1]+H/2,false,'× '+bonito(d[1][1],d[0][1]),'#9A5B25')}
+    if(paso>=2){
+      if(T.tipo==='directa'){d.forEach(function(c,j){if(c[1]===null&&paso<3)return;var x=X0+j*CW+CW-14;S('text',{x:x,y:Y[0]+44,'text-anchor':'end','font-size':14,fill:'#2D6A4F'},svg).textContent='·'+fmt(k)})}
+      S('text',{x:X0+1.5*CW,y:292,'text-anchor':'middle','font-size':18,fill:'#2D6A4F'},svg).textContent=T.tipo==='directa'?'Razón constante: '+T.m[1]+' ÷ '+T.m[0]+' = '+fmt(k):'Producto constante: '+T.m[0]+' · '+T.m[1]+' = '+fmt(k);
+    }
+    var Tx=['Mira la tabla. Antes de calcular: <b>¿es directa o inversa?</b>',
+      'De la 1.ª a la 2.ª columna: arriba se multiplica por '+bonito(d[1][0],d[0][0])+' y abajo por '+bonito(d[1][1],d[0][1])+'. '+(T.tipo==='directa'?'Por lo <b>mismo</b>: es <b>directa</b>.':'Por el <b>inverso</b>: es <b>inversa</b>.'),
+      T.tipo==='directa'?'En la directa, el <b>cociente</b> es siempre el mismo: cada '+T.m[0].replace(/s$/,'')+' son '+fmt(k)+' '+T.m[1]+'.':'En la inversa, el <b>producto</b> es siempre el mismo: '+fmt(k)+'.',
+      T.tipo==='directa'?fmt(d[2][0])+' · '+fmt(k)+' = <b>'+fmt(falta)+'</b>':fmt(k)+' : '+fmt(d[2][0])+' = <b>'+fmt(falta)+'</b>'][paso];
+    $('#paso').innerHTML='<b>'+(paso+1)+'/4.</b> '+Tx;
+    var pr=$('#preg');pr.innerHTML='';
+    if(paso===0){var os=el('div','opts');['Directa','Inversa'].forEach(function(o){var b=el('button','opt'+(elegido===o?(o.toLowerCase()===T.tipo?' bien':' mal'):''),o);b.onclick=function(){elegido=o;dib()};os.appendChild(b)});pr.appendChild(os);
+      if(elegido)pr.appendChild(el('div','fb '+(elegido.toLowerCase()===T.tipo?'ok':'ko'),elegido.toLowerCase()===T.tipo?'¡Eso es! Siguiente para verlo.':(T.tipo==='inversa'?'Fíjate: si una aumenta, la otra disminuye.':'Fíjate: las dos aumentan a la vez, y en la misma proporción.')))}
+    $('#at').disabled=!paso;$('#sg').disabled=paso===3;
+  }
+  $('#sg').onclick=function(){paso++;dib()};$('#at').onclick=function(){paso--;dib()};
+  dib();
+}
+/* ===================== PORCENTAJES ===================== */
+function fr(a,b){return '<span class="fr"><i>'+a+'</i><i>'+b+'</i></span>'}
+function vistaPorc(){
+  var v=$('#vista');v.innerHTML='';var g=el('div','grid2');v.appendChild(g);var iz=el('div','card'),de=el('div','card');g.appendChild(iz);g.appendChild(de);
+  var svg=S('svg',{class:'lienzo',viewBox:'0 0 660 260'},iz);
+  var res=el('div','res');res.style.textAlign='center';iz.appendChild(res);
+  de.innerHTML='<div class="lbl" style="margin-top:0">Tipo</div><div id="tipos"></div><div class="lbl">¿Qué buscamos?</div><div id="busca"></div>'+
+    '<div class="lbl">Datos</div><div class="campos" id="campos"></div><div class="lbl">Paso a paso</div><div class="paso" id="paso"></div>'+
+    '<div class="btns"><button class="btn" id="at">‹ Atrás</button><button class="btn pri" id="sg">Siguiente ›</button></div>';
+  var TIPOS={prop:{n:'Porcentaje de una cantidad',c:[['P','Parte'],['T','Total'],['r','Porcentaje (%)']],def:{P:12,T:80,r:15},busca:'P'},
+             aum:{n:'Aumento (IV)',c:[['I','Cantidad inicial'],['F','Cantidad final'],['r','Aumento (%)']],def:{I:80,F:96,r:20},busca:'F'},
+             desc:{n:'Descuento (IV)',c:[['I','Cantidad inicial'],['F','Cantidad final'],['r','Descuento (%)']],def:{I:80,F:60,r:25},busca:'F'}};
+  var tipo='prop',busca='P',val={},paso=0,KT={proporcion:'prop',aumento:'aum',descuento:'desc'},norm=function(x){return x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()};
+  var permit=lista('tipos');if(permit){permit=permit.join(',').split(/\s*,\s*/).map(function(x){return KT[norm(x)]}).filter(Boolean);Object.keys(TIPOS).forEach(function(k){if(permit.indexOf(k)<0)delete TIPOS[k]});tipo=Object.keys(TIPOS)[0];busca=TIPOS[tipo].busca}
+  if(cfg('tipo')&&KT[norm(cfg('tipo'))]&&TIPOS[KT[norm(cfg('tipo'))]]){tipo=KT[norm(cfg('tipo'))];busca=TIPOS[tipo].busca}
+  function chips(id,items,cur,fn){var c=$(id);c.innerHTML='';items.forEach(function(it){var b=el('span','chip'+(it[0]===cur?' on':''),it[1]);b.onclick=function(){fn(it[0])};c.appendChild(b)})}
+  function carga(){var T=TIPOS[tipo];val=Object.assign({},T.def);paso=0;pinta()}
+  function pinta(){
+    var T=TIPOS[tipo];
+    chips('#tipos',Object.keys(TIPOS).map(function(k){return[k,TIPOS[k].n]}),tipo,function(t){tipo=t;busca=TIPOS[t].busca;carga()});
+    var unoT=Object.keys(TIPOS).length<2;$('#tipos').style.display=unoT?'none':'';$('#tipos').previousElementSibling.style.display=unoT?'none':'';
+    chips('#busca',T.c.map(function(c){return[c[0],c[1]]}),busca,function(b){busca=b;paso=0;pinta()});
+    var c=$('#campos');c.innerHTML='';
+    T.c.forEach(function(x){var d=el('div');d.innerHTML='<label>'+x[1]+'</label>';var i=el('input','txt');i.value=x[0]===busca?'?':fmt(val[x[0]]);i.disabled=x[0]===busca;
+      i.oninput=function(){var n=parseFloat(i.value.replace(',','.'));if(n>=0){val[x[0]]=n;paso=0;dib()}};d.appendChild(i);c.appendChild(d)});
+    dib();
+  }
+  function calcula(){
+    if(tipo==='prop'){if(busca==='P')val.P=val.T*val.r/100;if(busca==='T')val.T=val.P*100/val.r;if(busca==='r')val.r=val.P*100/val.T}
+    else{var s=tipo==='aum'?1:-1;if(busca==='F')val.F=val.I*(1+s*val.r/100);if(busca==='I')val.I=val.F/(1+s*val.r/100);if(busca==='r')val.r=s*(val.F/val.I-1)*100}
+  }
+  function dib(){
+    calcula();var T=TIPOS[tipo],q=function(k){return k===busca&&paso<2?'?':fmt(val[k])};
+    svg.innerHTML='';var r=val.r,maxP=tipo==='aum'?100+r:100,W=540/maxP,X=function(p){return 60+p*W},Y=100,H=56;
+    S('rect',{x:X(0),y:Y,width:100*W,height:H,rx:6,fill:'#FAF9F6',stroke:'#26231F','stroke-width':1.8},svg);
+    var lab=function(x,y,t,col,anc){S('text',{x:x,y:y,'text-anchor':anc||'middle','font-size':16,fill:col||'#26231F','font-weight':600},svg).textContent=t};
+    if(tipo==='prop'){
+      S('rect',{x:X(0),y:Y,width:r*W,height:H,rx:6,fill:'#9A5B25','fill-opacity':.3,stroke:'#9A5B25','stroke-width':2},svg);
+      lab(X(r/2),Y-14,(busca==='r'&&paso<2?'?':fmt(r))+' %','#9A5B25');lab(X(r/2),Y+H/2+6,'P = '+q('P'),'#9A5B25');
+      lab(X(100),Y+H+26,'100 %  →  T = '+q('T'),'#26231F','end');
+    } else {
+      var s=tipo==='aum';
+      if(s){S('rect',{x:X(100),y:Y,width:r*W,height:H,rx:6,fill:'#2D6A4F','fill-opacity':.3,stroke:'#2D6A4F','stroke-width':2},svg);lab(X(100+r/2),Y-14,'+ '+(busca==='r'&&paso<2?'?':fmt(r))+' %','#2D6A4F')}
+      else{S('rect',{x:X(100-r),y:Y,width:r*W,height:H,rx:6,fill:'#C04A3B','fill-opacity':.25,stroke:'#C04A3B','stroke-width':2,'stroke-dasharray':'6 4'},svg);lab(X(100-r/2),Y-14,'− '+(busca==='r'&&paso<2?'?':fmt(r))+' %','#C04A3B')}
+      lab(X(50),Y+H/2+6,'Inicial = '+q('I')+'  (100 %)');
+      var fp=s?100+r:100-r;S('rect',{x:X(0),y:Y+H+18,width:fp*W,height:24,rx:6,fill:'#3B4FA3','fill-opacity':.18,stroke:'#3B4FA3'},svg);
+      lab(X(fp/2),Y+H+36,'Final = '+q('F')+'  ('+(busca==='r'&&paso<2?'?':fmt(fp))+' %)','#3B4FA3');
+    }
+    var tx,eq;
+    if(tipo==='prop'){
+      tx=['Planteamos la <b>proporción</b>: la parte es al total como el porcentaje es a 100.','Sustituimos lo que sabemos.','Despejamos '+({P:'la parte',T:'el total',r:'el porcentaje'})[busca]+'.'][paso];
+      var Pk=busca==='P'?'P':fmt(val.P),Tk=busca==='T'?'T':fmt(val.T),rk=busca==='r'?'r':fmt(val.r);
+      eq=[fr('P','T')+' = '+fr('r','100'),fr(Pk,Tk)+' = '+fr(rk,'100'),
+        busca==='P'?'P = '+fr(fmt(val.T)+' · '+fmt(val.r),'100')+' = <b>'+fmt(val.P)+'</b>':busca==='T'?'T = '+fr(fmt(val.P)+' · 100',fmt(val.r))+' = <b>'+fmt(val.T)+'</b>':'r = '+fr(fmt(val.P)+' · 100',fmt(val.T))+' = <b>'+fmt(val.r)+' %</b>'][paso];
+    } else {
+      var sg=tipo==='aum'?'+':'−',iv=tipo==='aum'?1+val.r/100:1-val.r/100;
+      if(busca==='r'){
+        tx=['El <b>índice de variación</b> es lo que se multiplica: final = inicial · IV.','Lo calculamos dividiendo final entre inicial.','El IV es 1 '+sg+' r/100: de ahí sale el porcentaje.'][paso];
+        eq=['Final = Inicial · IV','IV = '+fr(fmt(val.F),fmt(val.I))+' = '+fmt(iv,4),'r = '+(tipo==='aum'?'('+fmt(iv,4)+' − 1)':'(1 − '+fmt(iv,4)+')')+' · 100 = <b>'+fmt(val.r)+' %</b>'][paso];
+      } else {
+        tx=['Calculamos el <b>índice de variación</b>: IV = 1 '+sg+' r/100.','Final = Inicial · IV.','Despejamos '+(busca==='F'?'el final':'el inicial')+'.'][paso];
+        eq=['IV = 1 '+sg+' '+fr(fmt(val.r),'100')+' = '+fmt(iv,4),busca==='F'?'F = '+fmt(val.I)+' · '+fmt(iv,4):fmt(val.F)+' = I · '+fmt(iv,4),
+          busca==='F'?'F = '+fmt(val.I)+' · '+fmt(iv,4)+' = <b>'+fmt(val.F)+'</b>':'I = '+fr(fmt(val.F),fmt(iv,4))+' = <b>'+fmt(val.I)+'</b>'][paso];
+      }
+    }
+    $('#paso').innerHTML='<b>'+(paso+1)+'/3.</b> '+tx;res.innerHTML=eq;
+    $('#at').disabled=!paso;$('#sg').disabled=paso===2;
+  }
+  $('#sg').onclick=function(){paso++;dib()};$('#at').onclick=function(){paso--;dib()};
+  carga();
+}
+tabs($('#modos'),['Tabla: ¿directa o inversa?','Barra del 100 %'],function(i){[vistaTabla,vistaPorc][i]()},['tabla','porcentajes']);
+</script></body></html>

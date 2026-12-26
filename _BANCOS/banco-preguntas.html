@@ -1,0 +1,649 @@
+<!-- ================== BANCO-PREGUNTAS v7 ==================
+  Pega este bloque ENTERO justo antes del cierre del body en cualquier juego HTML.
+  Separa el juego (el motor) de sus preguntas (el banco). Formato de los bancos: _BANCOS/FORMATO DE LOS BANCOS.md
+
+  Los bancos se cargan desde el propio juego (⚙ «Banco de preguntas») y quedan guardados en este navegador:
+    · pegando las celdas copiadas de una hoja de cálculo (con la fila de títulos),
+    · abriendo un archivo .tsv / .csv / .txt,
+    · con el enlace de una hoja de Google «Publicada en la web» como CSV (se vuelve a descargar con 🔄).
+
+  v3: · el BANCO CENTRAL (BANCO/banco.py → _BANCOS/banco-central.js) aparece solo, un banco por ficha del mapa;
+      · filtro por tipo (opciones, verdadero/falso, abierta) además de temas y niveles;
+      · «🎲 Conjunto al azar»: crea un banco numerado 1…N con lo que deja el filtro (para el 4 en raya, UROBORO…);
+      · «⭐ Configuraciones»: guarda bancos + filtros con un nombre y recupéralos en clase con un clic.
+  v4: · «👁 Preguntas que entran»: ver y marcar/desmarcar una a una las preguntas que pueden salir;
+      · nombres propuestos (juego + bancos) para configuraciones y conjuntos;
+      · «🌐 Publicar»: descarga _BANCOS/bancos-publicados.js con tus configuraciones y bancos propios,
+        para que estén en cualquier ordenador al subir la carpeta JUEGOS - DINÁMICAS a la web.
+      · window.BANCO_JUEGO = "OCA" (antes del bloque) da el nombre corto del juego; si no, sale del <title>.
+  v7: · siguiente(nivel, filtro) y responder(p, { estricto: true }): sin «La doy por buena» y con la solución si se falla,
+        para que el alumnado conteste en la pizarra sin que nadie compruebe (lo usa el bloque PREGUNTAS);
+      · config() y ponConfig(c): bancos activos y filtros, para mandarlos a los ordenadores de la sala.
+  v6: · todo dentro: el juego lleva KaTeX y una copia del banco central, y funciona aunque se copie suelto (sin internet
+        ni carpeta _BANCOS). Si _BANCOS está al lado, manda lo de la carpeta, que es lo más reciente;
+      · mostrar({ nivel: 1|2|3 }) saca la pregunta de ese nivel (La cumbre).
+  v5: · las configuraciones preparadas en Estudio (pestaña Juegos → BANCO/juegos.yaml) llegan en banco-central.js
+        y aparecen con 📚, en todos los ordenadores y en la web; las del juego actual, primero.
+      · las preguntas del banco central se identifican por su id (NUM-24-002.1), así quitar una a mano no se descoloca
+        aunque se añadan ejercicios.
+
+  Fórmulas: LaTeX entre $…$ (se dibujan con KaTeX). Sin conexión funciona siempre (KaTeX va dentro del juego);
+  y si faltara, se ve el texto LaTeX tal cual.
+
+  Uso desde el juego:
+    BancoPreguntas.gestionar();                                   // cargar, activar y filtrar bancos
+    const r = await BancoPreguntas.mostrar({ titulo: "Pregunta" }); // pregunta al azar de los bancos activos
+    //   r = { acertada: true | false | null (cerrada sin marcar o sin banco), pregunta }
+    BancoPreguntas.mostrar({ titulo: "Pregunta", soloVer: true });  // sin ✅/❌: enunciado, solución y «Cerrar»
+    const r2 = await BancoPreguntas.responder(p, { titulo: "Ejercicio 23" });
+    //   pide la respuesta en un recuadro y la comprueba sola (columna «comprobar»); si no hay «comprobar», ✅/❌ del profesor
+    BancoPreguntas.lista();                  // [{ nombre, n }] bancos guardados
+    BancoPreguntas.porNumero(nombre, 23);    // la pregunta con n = 23 de ese banco (o la fila 23 si no hay columna n)
+    BancoPreguntas.siguiente();              // solo el objeto pregunta, por si el juego la pinta a su manera
+    BancoPreguntas.configuraciones();        // nombres de las configuraciones guardadas
+    BancoPreguntas.usarConfiguracion(nombre);// activa esa configuración (bancos y filtros)
+    window.addEventListener("bancopreguntas", miFuncion); // avisa cuando llega el banco central (carga asíncrona)
+=========================================================== -->
+<script>
+(function () {
+  "use strict";
+  var K_BANCOS = "banco_preg_bancos", K_CFG = "banco_preg_cfg";
+  var LS = function (k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+  var SV = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var norm = function (s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]/g, ""); };
+  var barajar = function (a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+
+  /* ---------- KaTeX: va dentro del juego (AUTOCONTENER JUEGOS.cmd); si no, la copia de _BANCOS/katex. Nunca de internet ---------- */
+  // Rutas probadas desde la carpeta del juego. Si guardas el juego en otro sitio, define antes window.BANCOS_RUTA = "ruta/a/_BANCOS/".
+  var BASES = (window.BANCOS_RUTA ? [window.BANCOS_RUTA] : []).concat(["_BANCOS/", "../_BANCOS/", "../../_BANCOS/", "JUEGOS - DINÁMICAS/_BANCOS/"]);
+  var baseOk = null, repintar = [];
+  function cargarScript(src, ok, ko) { var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = function () { s.remove(); ko(); }; document.head.appendChild(s); }
+  function listoKatex() { repintar.slice().forEach(function (f) { try { f(); } catch (e) {} }); }
+  (function probar(i) {
+    if (window.katex) return listoKatex();
+    if (i < BASES.length) return cargarScript(BASES[i] + "katex/katex-sin-conexion.js", function () { baseOk = BASES[i]; listoKatex(); }, function () { probar(i + 1); });
+  })(0);
+
+  /* ---------- banco central: BANCO/banco.py lo exporta a _BANCOS/banco-central.js y aparece solo ---------- */
+  var central = {}, publicado = { configuraciones: {}, bancos: {} };
+  function listoCentral() {
+    central = (window.BANCO_CENTRAL && window.BANCO_CENTRAL.bancos) || {};
+    var P = window.BANCO_PUBLICADO || {}; publicado = { configuraciones: P.configuraciones || {}, bancos: P.bancos || {} };
+    mazo = null;
+    if (typeof bancos !== "undefined") leerBancos();
+    alCentral.slice().forEach(function (f) { try { f(); } catch (e) {} });
+    try { window.dispatchEvent(new Event("bancopreguntas")); } catch (e) {}
+  }
+  var alCentral = [];
+  // Se buscan los dos archivos en las mismas carpetas que KaTeX; si falta alguno, no pasa nada.
+  ["banco-central.js", "bancos-publicados.js"].forEach(function (archivo, k) {
+    var ya = k ? "BANCO_PUBLICADO" : "BANCO_CENTRAL";
+    (function probarCentral(i) {
+      if (window[ya]) return listoCentral();
+      if (i < BASES.length) return cargarScript(BASES[i] + archivo, listoCentral, function () { probarCentral(i + 1); });
+      // v6: sin la carpeta _BANCOS al lado (juego suelto), se usa la copia del banco que va dentro del propio archivo
+      if (!k && window.BANCO_CENTRAL_DENTRO) { window.BANCO_CENTRAL = window.BANCO_CENTRAL_DENTRO; listoCentral(); }
+    })(0);
+  });
+
+  /* ---------- texto → HTML: $…$ y $$…$$ con KaTeX; fuera, atajos x^2, 10^{-3}, a_1 ---------- */
+  function atajos(s) {
+    return esc(s)
+      .replace(/\^\{([^}]*)\}/g, "<sup>$1</sup>").replace(/\^(-?[0-9a-zA-Z]+)/g, "<sup>$1</sup>")
+      .replace(/_\{([^}]*)\}/g, "<sub>$1</sub>").replace(/_([0-9a-zA-Z]+)/g, "<sub>$1</sub>")
+      .replace(/\n/g, "<br>");
+  }
+  function formula(tex, bloque) {
+    if (!window.katex) return "<code class='bp-tex'>" + esc(tex) + "</code>";
+    try { return window.katex.renderToString(tex, { displayMode: !!bloque, throwOnError: false, strict: "ignore" }); }
+    catch (e) { return "<code class='bp-tex'>" + esc(tex) + "</code>"; }
+  }
+  function mates(s) {
+    s = String(s == null ? "" : s);
+    var out = "", re = /\$\$([\s\S]+?)\$\$|\$([^$]+?)\$/g, last = 0, m;
+    while ((m = re.exec(s))) {
+      out += atajos(s.slice(last, m.index)) + (m[1] !== undefined ? formula(m[1], true) : formula(m[2], false));
+      last = re.lastIndex;
+    }
+    return out + atajos(s.slice(last));
+  }
+  /** Divide por | sin romper las fórmulas (|x| dentro de $…$ no separa). */
+  function partirFalsas(s) {
+    var out = [], cur = "", dentro = false;
+    for (var i = 0; i < s.length; i++) {
+      var c = s[i];
+      if (c === "$") dentro = !dentro;
+      if (c === "|" && !dentro) { out.push(cur); cur = ""; } else cur += c;
+    }
+    out.push(cur);
+    return out.map(function (x) { return x.trim(); }).filter(Boolean);
+  }
+
+  /* ---------- imágenes: nombre de archivo en _BANCOS/imagenes/ o enlace https ---------- */
+  function imagenHTML(src) {
+    if (!src) return "";
+    if (/^(https?:|data:)/i.test(src)) return "<div class='bp-img'><img src='" + esc(src) + "' alt=''></div>";
+    var rutas = (baseOk ? [baseOk] : []).concat(BASES.filter(function (b) { return b !== baseOk; })).map(function (b) { return b + "imagenes/" + src; });
+    return "<div class='bp-img'><img data-rutas='" + esc(JSON.stringify(rutas.slice(1))) + "' src='" + esc(rutas[0]) + "' alt='" + esc(src) + "' " +
+      "onerror=\"var r=JSON.parse(this.dataset.rutas||'[]');if(r.length){this.dataset.rutas=JSON.stringify(r.slice(1));this.src=r[0];}else{this.outerHTML='<p class=bp-aviso>No encuentro la imagen «'+this.alt+'» en _BANCOS/imagenes.</p>';}\"></div>";
+  }
+
+  /* ---------- lectura de tablas (TSV de hojas de cálculo, CSV con ; o ,) ---------- */
+  function filas(texto) {
+    texto = String(texto || "").replace(/^﻿/, "").replace(/\r\n?/g, "\n");
+    var primera = texto.split("\n")[0], sep = primera.indexOf("\t") > -1 ? "\t" : (primera.split(";").length >= primera.split(",").length ? ";" : ",");
+    var out = [], fila = [], campo = "", comillas = false;
+    for (var i = 0; i < texto.length; i++) {
+      var c = texto[i];
+      if (comillas) {
+        if (c === '"' && texto[i + 1] === '"') { campo += '"'; i++; }
+        else if (c === '"') comillas = false;
+        else campo += c;
+      } else if (c === '"' && campo === "") comillas = true;
+      else if (c === sep) { fila.push(campo); campo = ""; }
+      else if (c === "\n") { fila.push(campo); out.push(fila); fila = []; campo = ""; }
+      else campo += c;
+    }
+    if (campo !== "" || fila.length) { fila.push(campo); out.push(fila); }
+    return out.filter(function (f) { return f.some(function (x) { return String(x).trim() !== ""; }); });
+  }
+  var ALIAS = { n: "n", num: "n", numero: "n", tema: "tema", curso: "curso", nivel: "nivel", dificultad: "nivel", tipo: "tipo",
+    enunciado: "enunciado", pregunta: "enunciado", ejercicio: "enunciado",
+    solucion: "solucion", respuesta: "solucion", correcta: "solucion", falsas: "falsas", distractores: "falsas", incorrectas: "falsas",
+    falsa1: "falsa1", falsa2: "falsa2", falsa3: "falsa3", explicacion: "explicacion", porque: "explicacion",
+    pide: "pide", responde: "pide", comprobar: "comprobar", clave: "comprobar", imagen: "imagen", figura: "imagen" };
+  /** Texto → { preguntas: [...], avisos: [...] } */
+  function analizar(texto) {
+    var f = filas(texto), avisos = [];
+    if (f.length < 2) return { preguntas: [], avisos: ["Hace falta la fila de títulos y al menos una pregunta."] };
+    var cab = f[0].map(function (h) { return ALIAS[norm(h)] || ""; });
+    if (cab.indexOf("enunciado") === -1 || cab.indexOf("solucion") === -1) return { preguntas: [], avisos: ["La primera fila debe tener los títulos, al menos «enunciado» y «solucion»."] };
+    var ps = [];
+    f.slice(1).forEach(function (r, i) {
+      var o = {}; cab.forEach(function (k, j) { if (k) o[k] = String(r[j] == null ? "" : r[j]).trim(); });
+      if (!o.enunciado || !o.solucion) { avisos.push("Fila " + (i + 2) + ": sin enunciado o sin solución (se salta)."); return; }
+      var falsas = partirFalsas(o.falsas || "").concat([o.falsa1, o.falsa2, o.falsa3].filter(Boolean));
+      var tipo = norm(o.tipo);
+      tipo = tipo.indexOf("vf") === 0 || tipo.indexOf("verdader") === 0 ? "vf" : tipo.indexOf("opcion") === 0 || tipo === "test" ? "opciones" : tipo.indexOf("abiert") === 0 ? "abierta" : (falsas.length ? "opciones" : "abierta");
+      if (tipo === "opciones" && !falsas.length) { avisos.push("Fila " + (i + 2) + ": tipo «opciones» sin «falsas»: se muestra como abierta."); tipo = "abierta"; }
+      var sol = o.solucion;
+      if (tipo === "vf") {
+        var n = norm(sol);
+        if (["v", "verdadero", "verdadera", "si", "cierto", "true"].indexOf(n) > -1) sol = "Verdadero";
+        else if (["f", "falso", "falsa", "no", "false"].indexOf(n) > -1) sol = "Falso";
+        else if (/^f/i.test(sol)) sol = sol;   // «Falsa: corrección» → se deja tal cual para que la compruebe el profesor
+        else { avisos.push("Fila " + (i + 2) + ": en «vf» la solución debe empezar por V o F."); return; }
+        falsas = sol === "Verdadero" ? ["Falso"] : sol === "Falso" ? ["Verdadero"] : [];
+      }
+      var nivel = parseInt(o.nivel, 10), num = parseInt(o.n, 10);
+      ps.push({ n: num > 0 ? num : ps.length + 1, tema: o.tema || "", curso: o.curso || "", nivel: nivel >= 1 && nivel <= 3 ? nivel : 0, tipo: tipo,
+        enunciado: o.enunciado, solucion: sol, falsas: falsas, explicacion: o.explicacion || "",
+        pide: o.pide || "", comprobar: o.comprobar || "", imagen: o.imagen || "" });
+    });
+    return { preguntas: ps, avisos: avisos };
+  }
+
+  /* ---------- comprobar respuestas: números, fracciones y decimales equivalentes ---------- */
+  function numero(s) {
+    s = String(s == null ? "" : s).replace(/[−–]/g, "-").replace(/\s+/g, "");
+    if (s.indexOf("=") > -1) s = s.slice(s.lastIndexOf("=") + 1);          // «x+y=3» → «3»
+    s = s.replace(/[€%°º]|[a-zA-Z]+$/g, "");                                 // unidades al final
+    if (s.indexOf(",") > -1) s = s.replace(/\./g, "").replace(",", ".");     // coma decimal (y punto de miles)
+    var m = /^([+-]?\d*\.?\d+)\/([+-]?\d*\.?\d+)$/.exec(s);
+    if (m) { var d = Number(m[2]); return d ? Number(m[1]) / d : NaN; }
+    return /^[+-]?(\d+\.?\d*|\.\d+)$/.test(s) ? Number(s) : NaN;
+  }
+  function decimalesDe(s) { var m = /[.,](\d+)\s*$/.exec(String(s).replace(/[^\d.,]+$/, "")); return m && String(s).indexOf("/") === -1 ? m[1].length : null; }
+  /** ¿La respuesta escrita coincide con alguna de las válidas (separadas por ;)? null = no se puede comprobar sola. */
+  function comprobar(p, texto) {
+    if (!p || !p.comprobar) return null;
+    var dada = String(texto || "").trim();
+    if (!dada) return false;
+    return p.comprobar.split(";").some(function (v) {
+      v = v.trim(); if (!v) return false;
+      var aprox = /^[≈~]/.test(v); v = v.replace(/^[≈~]\s*/, "");
+      var a = numero(dada), b = numero(v);
+      if (!isNaN(b)) {
+        if (isNaN(a)) return false;
+        if (Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b))) return true;
+        // «≈3,46»: solución redondeada; vale cualquier respuesta que, redondeada a esos decimales, dé lo mismo (3,46 · 3,464 · 3,4641…)
+        var dec = decimalesDe(v);
+        return aprox && dec !== null && Math.round(a * Math.pow(10, dec)) === Math.round(b * Math.pow(10, dec));
+      }
+      return norm(dada) === norm(v);
+    });
+  }
+
+  /* ---------- biblioteca guardada en el navegador ---------- */
+  var TIPOS = [["opciones", "opciones"], ["vf", "verdadero/falso"], ["abierta", "abierta"]];
+  var K_CONF = "banco_preg_configuraciones";
+  var bancos = {}, cfg = LS(K_CFG, { activos: [], temasFuera: [], niveles: [1, 2, 3, 0] });
+  if (!Array.isArray(cfg.tipos)) cfg.tipos = ["opciones", "vf", "abierta"];
+  if (!Array.isArray(cfg.fuera)) cfg.fuera = [];
+  var clave = function (banco, p) { return p.id ? p.id : banco + "#" + p.n; };   // identifica una pregunta para quitarla a mano
+  /** Lee la biblioteca guardada (también lo que otro juego haya cargado en otra pestaña) y la pone al día:
+      si guardamos el texto original, se vuelve a analizar con esta versión del bloque; si no (bancos de la v1), se numeran por orden. */
+  function leerBancos() {
+    var b = LS(K_BANCOS, {});
+    Object.keys(publicado.bancos).forEach(function (k) { if (!b[k]) { b[k] = JSON.parse(JSON.stringify(publicado.bancos[k])); b[k].publicado = true; } });
+    Object.keys(b).forEach(function (k) {
+      var x = b[k];
+      if (x && x.texto) { var r = analizar(x.texto); if (r.preguntas.length) x.preguntas = r.preguntas; }
+      (x && x.preguntas || []).forEach(function (q, i) {
+        if (!(q.n > 0)) q.n = i + 1;
+        ["pide", "comprobar", "imagen", "explicacion", "tema", "curso"].forEach(function (c) { if (q[c] == null) q[c] = ""; });
+        if (!Array.isArray(q.falsas)) q.falsas = [];
+      });
+    });
+    Object.keys(central).forEach(function (k) {
+      var c = central[k];
+      b[k] = { preguntas: (c.preguntas || []).map(function (q, i) {
+                 return { n: q.n || i + 1, id: q.id || "", tema: q.tema || "", curso: q.curso || "", nivel: +q.nivel || 0, tipo: q.tipo || "abierta",
+                          enunciado: q.enunciado || "", solucion: q.solucion || "", falsas: q.falsas || [], explicacion: q.explicacion || "",
+                          pide: q.pide || "", comprobar: q.comprobar || "", imagen: q.imagen || "", borrador: !!q.borrador }; }),
+               origen: "banco central", central: true, ficha: c.ficha || "", bloque: c.bloque || "", introduce: c.introduce || "", repasa: c.repasa || "",
+               fecha: (window.BANCO_CENTRAL || {}).generado || "" };
+    });
+    bancos = b;
+    return b;
+  }
+  leerBancos();
+  function guardar() {
+    var propios = {}; Object.keys(bancos).forEach(function (k) { if (!bancos[k].central && !bancos[k].publicado) propios[k] = bancos[k]; });
+    if (!SV(K_BANCOS, propios)) alert("No cabe en el almacenamiento del navegador: borra algún banco."); SV(K_CFG, cfg); mazo = null; }
+  function confs() {   // las de Estudio (banco central), las publicadas y, encima, las de este navegador
+    var o = {}, l = LS(K_CONF, {}), cc = (window.BANCO_CENTRAL && window.BANCO_CENTRAL.configuraciones) || {};
+    Object.keys(cc).forEach(function (k) { o[k] = JSON.parse(JSON.stringify(cc[k])); o[k].estudio = true; });
+    Object.keys(publicado.configuraciones).forEach(function (k) { o[k] = JSON.parse(JSON.stringify(publicado.configuraciones[k])); o[k].publicada = true; });
+    Object.keys(l).forEach(function (k) { o[k] = l[k]; });
+    return o;
+  }
+  function juego() { return String(window.BANCO_JUEGO || document.title.split(/\s[-·:|]\s/)[0] || "Juego").trim(); }
+  function nombreSugerido(extra) {
+    var bs = cfg.activos.filter(function (n) { return bancos[n]; }).map(function (n) { return bancos[n].central ? n.split(" · ")[0] : n; });
+    var t = bs.length ? bs.slice(0, 3).join(" + ") + (bs.length > 3 ? " +" + (bs.length - 3) : "") : "sin bancos";
+    return juego() + " · " + t + (extra || "");
+  }
+  function usarConf(nombre) {
+    var c = confs()[nombre]; if (!c) return false;
+    cfg = { activos: (c.activos || []).slice(), temasFuera: (c.temasFuera || []).slice(), niveles: (c.niveles || [1, 2, 3, 0]).slice(), tipos: (c.tipos || ["opciones", "vf", "abierta"]).slice(), fuera: (c.fuera || []).slice() };
+    guardar(); return true;
+  }
+  function sortear(nombre, n, soloComprobables) {
+    var pool = disponibles().filter(function (p) { return !soloComprobables || p.comprobar; });
+    if (!pool.length) return null;
+    var sel = barajar(pool).slice(0, Math.max(1, Math.min(n, pool.length))).map(function (p, i) { var q = JSON.parse(JSON.stringify(p)); q.n = i + 1; return q; });
+    leerBancos();
+    bancos[nombre] = { preguntas: sel, origen: "conjunto al azar", fecha: new Date().toISOString() };
+    guardar();
+    return sel.length;
+  }
+  function publicar() {
+    leerBancos();
+    var propios = {}; Object.keys(bancos).forEach(function (k) { var b = bancos[k]; if (!b.central) { var c = JSON.parse(JSON.stringify(b)); delete c.publicado; propios[k] = c; } });
+    var cf = confs(); Object.keys(cf).forEach(function (k) { delete cf[k].publicada; });
+    var txt = "// Generado desde «📚 Banco de preguntas» el " + new Date().toLocaleString("es-ES") + ".\n// Va en JUEGOS - DINÁMICAS/_BANCOS/. Lo que esté aquí aparece en cualquier ordenador que abra los juegos.\n" +
+      "window.BANCO_PUBLICADO = " + JSON.stringify({ generado: new Date().toISOString(), configuraciones: cf, bancos: propios }, null, 1) + ";\n";
+    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], { type: "text/javascript" })); a.download = "bancos-publicados.js";
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    return { configuraciones: Object.keys(cf).length, bancos: Object.keys(propios).length };
+  }
+  function anadir(nombre, texto, origen, url) {
+    var r = analizar(texto);
+    if (!r.preguntas.length) return r;
+    nombre = nombre.trim() || "Banco " + (Object.keys(bancos).length + 1);
+    leerBancos();
+    bancos[nombre] = { preguntas: r.preguntas, texto: String(texto), origen: origen, url: url || "", fecha: new Date().toISOString() };
+    if (cfg.activos.indexOf(nombre) === -1) cfg.activos.push(nombre);
+    guardar();
+    r.nombre = nombre;
+    return r;
+  }
+  /** Preguntas que pasan los filtros (bancos, temas, nivel, tipo), con el banco al que pertenecen. */
+  function candidatas() {
+    leerBancos();
+    var out = [];
+    cfg.activos.forEach(function (n) {
+      (bancos[n] ? bancos[n].preguntas : []).forEach(function (p) {
+        if (cfg.temasFuera.indexOf(p.tema) === -1 && cfg.niveles.indexOf(p.nivel) > -1 && cfg.tipos.indexOf(p.tipo) > -1) out.push({ banco: n, p: p, k: clave(n, p) });
+      });
+    });
+    return out;
+  }
+  /** …y además no quitadas a mano en «👁 Preguntas que entran». */
+  function disponibles() { return candidatas().filter(function (x) { return cfg.fuera.indexOf(x.k) === -1; }).map(function (x) { return x.p; }); }
+  function preparar(p) {
+    p = JSON.parse(JSON.stringify(p));
+    p.opciones = p.tipo === "vf" && p.falsas.length ? ["Verdadero", "Falso"] : p.tipo === "opciones" ? barajar([p.solucion].concat(p.falsas)) : [];
+    return p;
+  }
+  var mazo = null;
+  /** Pregunta al azar sin repetir hasta agotar el mazo. Con nivel (1, 2 o 3), de ese nivel; si no hay ninguna, de cualquiera. */
+  function siguiente(nivel, filtro) {
+    if (filtro) {   // baraja aparte, para no gastar la de las demás
+      var clave = String(filtro); if (!siguiente.f || siguiente.k !== clave || !siguiente.f.length) { siguiente.f = barajar(disponibles().filter(filtro)); siguiente.k = clave; }
+      var F = siguiente.f, j = F.length - 1; if (j < 0) return null;
+      if (nivel) { while (j >= 0 && F[j].nivel !== nivel) j--; if (j < 0) { var mas = barajar(disponibles().filter(function (x) { return filtro(x) && x.nivel === nivel; })); if (mas.length) return preparar(mas[0]); j = F.length - 1; } }
+      return preparar(F.splice(j, 1)[0]);
+    }
+    if (!mazo || !mazo.length) mazo = barajar(disponibles());
+    if (nivel) {
+      var es = function (x) { return x.nivel === nivel; };
+      if (!mazo.some(es)) { var nuevas = barajar(disponibles().filter(es)); mazo = nuevas.concat(mazo); }
+      for (var i = mazo.length - 1; i >= 0; i--) if (es(mazo[i])) return preparar(mazo.splice(i, 1)[0]);
+    }
+    var p = mazo.pop();
+    return p ? preparar(p) : null;
+  }
+  function porNumero(nombre, n) {
+    leerBancos();
+    var b = bancos[nombre]; if (!b) return null;
+    var p = b.preguntas.filter(function (x) { return x.n === n; })[0];
+    return p ? preparar(p) : null;
+  }
+
+  /* ---------- estilos (todo con prefijo bp-, blindado frente al CSS del juego) ---------- */
+  var css = document.createElement("style");
+  css.textContent =
+    ".bp-fondo,.bp-fondo *{box-sizing:border-box;text-transform:none;letter-spacing:normal;text-shadow:none}" +
+    ".bp-fondo{font-family:system-ui,'Segoe UI',sans-serif;color-scheme:light;position:fixed;inset:0;background:rgba(10,15,30,.75);display:flex;align-items:center;justify-content:center;z-index:2147482000;padding:2vh 2vw}" +
+    ".bp-caja{background:#fff;color:#1d2433;border-radius:22px;padding:22px 26px;width:min(1100px,96vw);max-height:96vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.4)}" +
+    ".bp-fondo .bp-caja h2{margin:0 0 10px;font-size:clamp(18px,2.2vw,28px);font-weight:800;color:#1d2433;background:none;line-height:1.2}" +
+    ".bp-fondo .bp-caja input,.bp-fondo .bp-caja textarea,.bp-fondo .bp-caja select{background:#fff!important;color:#1d2433!important;font:inherit;border:2px solid #d9d5c8;border-radius:10px;padding:.4em .6em}" +
+    ".bp-b{font:inherit;font-size:clamp(14px,1.5vw,19px);padding:.5em 1em;border-radius:12px;border:2px solid #d9d5c8;background:#fff;color:#1d2433;cursor:pointer}" +
+    ".bp-b.pri{background:#2b59c3;border-color:#2b59c3;color:#fff;font-weight:700}.bp-b.ok{background:#1f8a4c;border-color:#1f8a4c;color:#fff;font-weight:700}.bp-b.ko{background:#c0392b;border-color:#c0392b;color:#fff;font-weight:700}" +
+    ".bp-pie{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px;align-items:center}.bp-pie .bp-msg{flex:1;color:#6b7385;font-size:15px}" +
+    ".bp-meta{color:#6b7385;font-size:clamp(13px,1.3vw,17px);margin-bottom:6px}" +
+    ".bp-enun{font-size:clamp(24px,3.4vw,50px);font-weight:700;line-height:1.35;margin:10px 0 18px;color:#1d2433}" +
+    ".bp-enun .katex,.bp-op .katex,.bp-sol .katex,.bp-pide .katex{font-size:1.08em;font-weight:400}" +
+    ".bp-tex{font-family:Consolas,monospace;font-size:.8em;background:#f3f1ea;padding:0 .2em;border-radius:6px}" +
+    ".bp-img{text-align:center;margin:6px 0 14px}.bp-img img{max-width:100%;max-height:42vh;border-radius:10px}" +
+    ".bp-ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}" +
+    ".bp-op{font-size:clamp(20px,2.6vw,38px);font-weight:700;padding:.5em .7em;border-radius:16px;border:3px solid #d9d5c8;background:#fff;color:#1d2433;text-align:left}" +
+    ".bp-op b{color:#6b7385;margin-right:.4em}.bp-op.bien{border-color:#1f8a4c;background:#e7f6ed}.bp-op.mal{opacity:.45}" +
+    ".bp-sol{margin-top:16px;padding:14px 18px;border-radius:16px;background:#e7f6ed;border:2px solid #1f8a4c;font-size:clamp(20px,2.6vw,36px);font-weight:700;color:#14532d}" +
+    ".bp-sol small{display:block;font-size:clamp(14px,1.5vw,20px);font-weight:500;color:#1d2433;margin-top:6px}" +
+    ".bp-pide{font-size:clamp(20px,2.6vw,36px);font-weight:700;margin:6px 0 10px;color:#2b59c3}" +
+    ".bp-fondo .bp-caja input.bp-resp{font-size:clamp(26px,3.6vw,52px);font-weight:700;width:min(520px,100%);text-align:center;padding:.25em .4em;border:3px solid #2b59c3}" +
+    ".bp-veredicto{font-size:clamp(26px,3.6vw,52px);font-weight:800;margin-top:12px}.bp-veredicto.si{color:#1f8a4c}.bp-veredicto.no{color:#c0392b}" +
+    ".bp-lista{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0 12px}.bp-lista td,.bp-lista th{padding:6px 8px;border-top:1px solid #eee;text-align:left;vertical-align:middle}" +
+    ".bp-sec{margin-top:14px;padding-top:12px;border-top:2px solid #eee}.bp-sec h3{margin:0 0 8px;font-size:17px;color:#1d2433}" +
+    ".bp-chips{display:flex;flex-wrap:wrap;gap:6px}.bp-chips label{display:flex;align-items:center;gap:6px;padding:4px 10px;border:2px solid #d9d5c8;border-radius:999px;font-size:15px;cursor:pointer}" +
+    ".bp-fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}.bp-bloque{margin:10px 0 2px;font-size:14px;color:#6b7385;text-transform:uppercase;letter-spacing:.05em}" +
+    ".bp-qs td{vertical-align:top;padding:4px 6px}.bp-qs .bp-fuera td{opacity:.4}#bp-ver summary{cursor:pointer;list-style-position:outside}.bp-conf{display:inline-flex}.bp-conf .bp-b{border-radius:12px 0 0 12px}.bp-conf .bp-x{border-radius:0 12px 12px 0;border-left:0;padding:.5em .6em}.bp-aviso{color:#b45309;font-size:14px;margin:6px 0}";
+  document.head.appendChild(css);
+
+  function caja(html) {
+    var f = document.createElement("div");
+    f.className = "bp-fondo";
+    f.innerHTML = '<div class="bp-caja">' + html + "</div>";
+    f.addEventListener("keydown", function (e) { e.stopPropagation(); });   // que no salten los atajos de teclado del juego
+    document.body.appendChild(f);
+    return f;
+  }
+  /** Repinta la ventana cuando llega KaTeX (si se abrió antes de que cargara). */
+  function alLlegarKatex(f, pintar) {
+    if (window.katex) return;
+    var fn = function () { if (document.body.contains(f)) pintar(); repintar.splice(repintar.indexOf(fn), 1); };
+    repintar.push(fn);
+  }
+  function cabecera(p, titulo) {
+    return "<div class='bp-meta'>" + esc(titulo || "Pregunta") + [p.tema, p.curso, p.nivel ? "nivel " + p.nivel : ""].filter(Boolean).map(function (x) { return " · " + esc(x); }).join("") + "</div>";
+  }
+
+  /* ---------- ventana: una pregunta al azar ---------- */
+  function mostrar(op) {
+    op = op || {};
+    return new Promise(function (fin) {
+      var p = siguiente(op.nivel);
+      if (!p) {
+        gestionar("No hay preguntas cargadas o el filtro no deja ninguna. Carga un banco para empezar.").then(function () {
+          if (disponibles().length) mostrar(op).then(fin); else fin({ acertada: null, pregunta: null });
+        });
+        return;
+      }
+      var LET = "ABCDEFGH", visto = false;
+      var f = caja(""), c = f.firstChild;
+      function pintar() {
+        var h = cabecera(p, op.titulo) + "<div class='bp-enun'>" + mates(p.enunciado) + "</div>" + imagenHTML(p.imagen);
+        if (p.opciones.length) h += "<div class='bp-ops'>" + p.opciones.map(function (o, i) {
+          var cl = visto ? (o === p.solucion ? " bien" : " mal") : "";
+          return "<div class='bp-op" + cl + "'><b>" + LET[i] + "</b>" + mates(o) + "</div>";
+        }).join("") + "</div>";
+        if (visto) h += "<div class='bp-sol'>✔ " + mates(p.solucion) + (p.explicacion ? "<small>" + mates(p.explicacion) + "</small>" : "") + "</div>";
+        h += "<div class='bp-pie'><button class='bp-b' data-a='cfg' title='Cargar o filtrar bancos'>⚙</button><span class='bp-msg'></span>" +
+          (visto ? "" : "<button class='bp-b' data-a='saltar'>⏭ Otra</button><button class='bp-b pri' data-a='ver'>👁 Ver solución</button>") +
+          (op.soloVer ? "<button class='bp-b' data-a='cerrar'>Cerrar</button>" : "<button class='bp-b ko' data-a='mal'>❌ Fallada</button><button class='bp-b ok' data-a='bien'>✅ Acertada</button>") + "</div>";
+        c.innerHTML = h;
+      }
+      pintar(); alLlegarKatex(f, pintar);
+      c.addEventListener("click", function (e) {
+        var b = e.target.closest("button"); if (!b) return;
+        var a = b.dataset.a;
+        if (a === "ver") { visto = true; pintar(); }
+        else if (a === "saltar") { var q = siguiente(op.nivel); if (q) p = q; visto = false; pintar(); }
+        else if (a === "bien" || a === "mal") { f.remove(); fin({ acertada: a === "bien", pregunta: p }); }
+        else if (a === "cerrar") { f.remove(); fin({ acertada: null, pregunta: p }); }
+        else if (a === "cfg") { f.style.display = "none"; gestionar().then(function () { f.style.display = ""; }); }
+      });
+      f.addEventListener("click", function (e) { if (e.target === f) { f.remove(); fin({ acertada: null, pregunta: p }); } });
+    });
+  }
+
+  /* ---------- ventana: responder un ejercicio concreto (con recuadro y comprobación) ---------- */
+  // op = { titulo, enunciado: true|false (mostrarlo o no; por defecto sí), color }
+  function responder(p, op) {
+    op = op || {};
+    return new Promise(function (fin) {
+      var f = caja(""), c = f.firstChild, estado = null, visto = false, escrito = "";
+      var auto = !!(p && p.comprobar);
+      function cerrar(r) { f.remove(); fin(r); }
+      function pintar() {
+        var h = p ? cabecera(p, op.titulo) : "<div class='bp-meta'>" + esc(op.titulo || "Ejercicio") + "</div>";
+        if (op.color) h = "<div style='height:8px;border-radius:6px;background:" + esc(op.color) + ";margin:-8px 0 10px'></div>" + h;
+        if (!p) h += "<div class='bp-enun'>Este ejercicio no está en el banco.</div><p class='bp-meta'>" + esc(op.motivo || "") + " Compruébalo tú con la hoja de soluciones.</p>";
+        else if (op.enunciado !== false) h += "<div class='bp-enun'>" + mates(p.enunciado) + "</div>" + imagenHTML(p.imagen);
+        if (auto) {
+          h += "<div class='bp-pide'>Respuesta" + (p.pide ? ": " + mates(p.pide) : "") + "</div>" +
+            "<input class='bp-resp' id='bp-resp' autocomplete='off' spellcheck='false' value='" + esc(escrito) + "'" + (estado ? " disabled" : "") + ">";
+          if (estado) h += "<div class='bp-veredicto " + (estado === "si" ? "si'>✔ ¡Correcto!" : "no'>✘ No es correcto") + "</div>" + (op.estricto && estado === "no" ? "<div class='bp-sol'>✔ " + mates(p.solucion) + (p.explicacion ? "<small>" + mates(p.explicacion) + "</small>" : "") + "</div>" : "");
+          h += "<div class='bp-pie'><span class='bp-msg'>Fracciones con / (3/4) · decimales con coma · negativos con -</span>" +
+            (estado ? "<button class='bp-b pri' data-a='seguir'>Continuar</button>" :
+              "<button class='bp-b' data-a='cancelar'>Cancelar</button>" + (op.estricto ? "" : "<button class='bp-b' data-a='buena' title='Darla por buena sin comprobar'>✅ La doy por buena</button>") + "<button class='bp-b pri' data-a='comprobar'>Comprobar</button>") + "</div>";
+        } else {
+          if (visto && p) h += "<div class='bp-sol'>✔ " + mates(p.solucion) + (p.explicacion ? "<small>" + mates(p.explicacion) + "</small>" : "") + "</div>";
+          h += "<div class='bp-pie'><span class='bp-msg'>" + (p ? "Este ejercicio lo compruebas tú." : "") + "</span><button class='bp-b' data-a='cancelar'>Cancelar</button>" +
+            (p && !visto ? "<button class='bp-b' data-a='ver'>👁 Ver solución</button>" : "") +
+            "<button class='bp-b ko' data-a='mal'>❌ Fallada</button><button class='bp-b ok' data-a='bien'>✅ Acertada</button></div>";
+        }
+        c.innerHTML = h;
+        var inp = c.querySelector("#bp-resp");
+        if (inp && !estado) { inp.focus(); inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); c.querySelector("[data-a=comprobar]").click(); } else if (e.key === "Escape") cerrar({ acertada: null, pregunta: p }); }); }
+      }
+      pintar(); alLlegarKatex(f, function () { var i = c.querySelector("#bp-resp"); if (i) escrito = i.value; pintar(); });
+      c.addEventListener("click", function (e) {
+        var b = e.target.closest("button"); if (!b) return;
+        var a = b.dataset.a;
+        if (a === "comprobar") { escrito = c.querySelector("#bp-resp").value; if (!escrito.trim()) return; estado = comprobar(p, escrito) ? "si" : "no"; pintar(); c.querySelector("[data-a=seguir]").focus(); }
+        else if (a === "seguir") cerrar({ acertada: estado === "si", respuesta: escrito, pregunta: p });
+        else if (a === "buena") cerrar({ acertada: true, manual: true, pregunta: p });
+        else if (a === "ver") { visto = true; pintar(); }
+        else if (a === "bien" || a === "mal") cerrar({ acertada: a === "bien", manual: true, pregunta: p });
+        else if (a === "cancelar") cerrar({ acertada: null, pregunta: p });
+      });
+    });
+  }
+
+  /* ---------- ventana: gestionar bancos ---------- */
+  function gestionar(aviso) {
+    return new Promise(function (fin) {
+      var f = caja(""), c = f.firstChild, msg = aviso || "";
+      function temas() {
+        var t = {};
+        cfg.activos.forEach(function (n) { (bancos[n] ? bancos[n].preguntas : []).forEach(function (p) { if (p.tema) t[p.tema] = (t[p.tema] || 0) + 1; }); });
+        return t;
+      }
+      var fCurso = LS("banco_preg_fcurso", ""), verAbierto = false, nomCfg = null, nomSet = null;
+      function fila(n) {
+        var b = bancos[n], conClave = b.preguntas.filter(function (p) { return p.comprobar; }).length;
+        return "<tr><td><input type='checkbox' data-act='" + esc(n) + "'" + (cfg.activos.indexOf(n) > -1 ? " checked" : "") + "></td><td><b>" + esc(n) + "</b>" +
+          (b.central && (b.introduce || b.repasa) ? "<br><small class='bp-meta'>" + (b.introduce ? "se introduce en " + esc(b.introduce) : "") + (b.repasa ? " · repaso en " + esc(b.repasa) : "") + "</small>" : "") +
+          "</td><td>" + b.preguntas.length + (conClave ? " (" + conClave + (conClave === 1 ? " se comprueba sola)" : " se comprueban solas)") : "") + "</td><td>" + esc(b.origen) +
+          (b.fecha ? " · " + esc(b.central ? String(b.fecha).slice(0, 10) : new Date(b.fecha).toLocaleDateString("es-ES")) : "") + "</td><td>" +
+          (b.url ? "<button class='bp-b' data-rec='" + esc(n) + "' title='Volver a descargar'>🔄</button> " : "") +
+          (b.central || b.publicado ? (b.publicado ? "<small class='bp-meta' title='Viene de bancos-publicados.js'>🌐</small>" : "") : "<button class='bp-b' data-del='" + esc(n) + "' title='Quitar de este navegador'>🗑</button>") + "</td></tr>";
+      }
+      function pintar() {
+        var todos = Object.keys(bancos).sort(), t = temas(), tk = Object.keys(t).sort();
+        var cen = todos.filter(function (n) { return bancos[n].central; }), loc = todos.filter(function (n) { return !bancos[n].central; });
+        var cursos = {}; cen.forEach(function (n) { (bancos[n].introduce + "," + bancos[n].repasa).split(",").forEach(function (c) { c = c.trim(); if (c) cursos[c] = 1; }); });
+        var cenV = cen.filter(function (n) { var b = bancos[n]; return !fCurso || !(b.introduce || b.repasa) || (b.introduce + "," + b.repasa).split(",").map(function (x) { return x.trim(); }).indexOf(fCurso) > -1; });
+        var h = "<h2>📚 Banco de preguntas</h2>" + (msg ? "<p class='bp-aviso'>" + esc(msg) + "</p>" : "");
+        var cf = confs(), mio = juego().toLowerCase(), cfn = Object.keys(cf).sort(function (a, b) {
+          var ja = String(cf[a].juego || "").toLowerCase() === mio ? 0 : 1, jb = String(cf[b].juego || "").toLowerCase() === mio ? 0 : 1;
+          return ja - jb || a.localeCompare(b, "es");
+        });
+        if (cfn.length) h += "<div class='bp-fila'><b>⭐ Configuraciones:</b> " + cfn.map(function (n) {
+          return "<span class='bp-conf'><button class='bp-b' data-usarcfg='" + esc(n) + "' title='Usar estos bancos y filtros'>" + (cf[n].estudio ? "📚 " : cf[n].publicada ? "🌐 " : "") + esc(n) + "</button>" + (cf[n].publicada || cf[n].estudio ? "" : "<button class='bp-b bp-x' data-delcfg='" + esc(n) + "' title='Borrar esta configuración'>✕</button>") + "</span>"; }).join(" ") + "</div>";
+        if (cen.length) {
+          h += "<div class='bp-sec'><h3>Banco central <small class='bp-meta'>(BANCO · un banco por ficha del mapa)</small></h3><div class='bp-fila'>Curso: <select id='bp-fcurso'><option value=''>Todos</option>" +
+            Object.keys(cursos).sort().map(function (c) { return "<option" + (c === fCurso ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("") +
+            "</select><button class='bp-b' data-a='todos'>Marcar los visibles</button><button class='bp-b' data-a='ninguno'>Desmarcar todos</button></div>";
+          var bloques = {}; cenV.forEach(function (n) { var k = bancos[n].bloque || "Otros"; (bloques[k] = bloques[k] || []).push(n); });
+          h += Object.keys(bloques).map(function (k) { return "<h4 class='bp-bloque'>" + esc(k) + "</h4><table class='bp-lista'>" + bloques[k].map(fila).join("") + "</table>"; }).join("") || "<p class='bp-meta'>Ninguna ficha de ese curso tiene preguntas todavía.</p>";
+          h += "</div>";
+        }
+        h += "<div class='bp-sec'><h3>Bancos de este navegador</h3>" + (loc.length ? "<table class='bp-lista'><tr><th>Usar</th><th>Banco</th><th>Preguntas</th><th>Origen</th><th></th></tr>" + loc.map(fila).join("") + "</table>" : "<p class='bp-meta'>Ninguno: puedes cargar uno abajo.</p>") + "</div>";
+        if (tk.length) h += "<div class='bp-sec'><h3>Temas (para las preguntas al azar)</h3><div class='bp-chips'>" + tk.map(function (x) {
+          return "<label><input type='checkbox' data-tema='" + esc(x) + "'" + (cfg.temasFuera.indexOf(x) === -1 ? " checked" : "") + ">" + esc(x) + " (" + t[x] + ")</label>"; }).join("") + "</div></div>";
+        h += "<div class='bp-sec'><h3>Nivel y tipo</h3><div class='bp-chips'>" + [[1, "1 · fácil"], [2, "2 · medio"], [3, "3 · difícil"], [0, "sin nivel"]].map(function (x) {
+          return "<label><input type='checkbox' data-nivel='" + x[0] + "'" + (cfg.niveles.indexOf(x[0]) > -1 ? " checked" : "") + ">" + x[1] + "</label>"; }).join("") +
+          "<span style='width:14px'></span>" + TIPOS.map(function (x) {
+          return "<label><input type='checkbox' data-tipo='" + x[0] + "'" + (cfg.tipos.indexOf(x[0]) > -1 ? " checked" : "") + ">" + x[1] + "</label>"; }).join("") + "</div></div>";
+        var cand = candidatas(), nDisp = disponibles().length;
+        h += "<div class='bp-sec'><details id='bp-ver'" + (verAbierto ? " open" : "") + "><summary><h3 style='display:inline'>👁 Preguntas que entran: " + nDisp + (nDisp < cand.length ? " de " + cand.length : "") + "</h3> <small class='bp-meta'>(pulsa para verlas y quitar las que no quieras)</small></summary>";
+        if (verAbierto) {
+          h += "<div class='bp-fila'><button class='bp-b' data-a='qtodas'>Marcar todas</button><button class='bp-b' data-a='qninguna'>Desmarcar todas</button></div>";
+          var porB = {}; cand.forEach(function (x) { (porB[x.banco] = porB[x.banco] || []).push(x); });
+          h += Object.keys(porB).map(function (bn) {
+            return "<h4 class='bp-bloque'>" + esc(bn) + "</h4><table class='bp-lista bp-qs'>" + porB[bn].map(function (x) {
+              var p = x.p, dentro = cfg.fuera.indexOf(x.k) === -1;
+              return "<tr class='" + (dentro ? "" : "bp-fuera") + "'><td><input type='checkbox' data-q='" + esc(x.k) + "'" + (dentro ? " checked" : "") + "></td><td class='bp-meta'>" + p.n + "</td><td>" + mates(p.enunciado) +
+                "<br><small class='bp-meta'>→ " + mates(p.solucion) + "</small></td><td class='bp-meta'>" + (p.nivel ? "nivel " + p.nivel : "") + "<br>" + ({ opciones: "opciones", vf: "V/F", abierta: "abierta" }[p.tipo] || p.tipo) + (p.comprobar ? " ✓" : "") + "</td></tr>";
+            }).join("") + "</table>";
+          }).join("") || "<p class='bp-meta'>Ninguna: marca algún banco o afloja los filtros.</p>";
+        }
+        h += "</details></div>";
+        h += "<div class='bp-sec'><h3>⭐ Guardar esta configuración</h3><div class='bp-fila'><input id='bp-cfgnombre' value='" + esc(nomCfg != null ? nomCfg : nombreSugerido()) + "' style='flex:1;min-width:220px'><button class='bp-b' data-a='guardarcfg'>Guardar</button></div>" +
+          "<p class='bp-meta'>Guarda qué bancos están marcados, los filtros y las preguntas quitadas a mano. En clase, pulsas su nombre arriba y listo.</p></div>";
+        h += "<div class='bp-sec'><h3>🎲 Conjunto al azar con este filtro (" + nDisp + " preguntas)</h3><div class='bp-fila'>" +
+          "<input id='bp-sn' type='number' min='1' max='200' value='16' style='width:90px'> preguntas · <label><input type='checkbox' id='bp-sc'> solo las que se comprueban solas</label>" +
+          "<input id='bp-snombre' value='" + esc(nomSet != null ? nomSet : nombreSugerido(" · al azar")) + "' style='flex:1;min-width:200px'><button class='bp-b' data-a='sortear'>Crear</button></div>" +
+          "<p class='bp-meta'>Crea un banco nuevo, numerado del 1 al N, con N de las preguntas que entran (si pides tantas o más, entran todas, desordenadas). Queda guardado: elígelo en el 4 en raya, UROBORO o cualquier juego.</p></div>";
+        h += "<div class='bp-sec'><h3>🌐 Publicar</h3><div class='bp-fila'><button class='bp-b' data-a='publicar'>📤 Descargar bancos-publicados.js</button></div>" +
+          "<p class='bp-meta'>Lleva tus configuraciones y los bancos de este navegador (no el central, que ya va aparte). Ponlo en <b>JUEGOS - DINÁMICAS/_BANCOS/</b>: en tu web o en otro ordenador aparecerán con 🌐. Vuelve a descargarlo cuando cambies algo.</p></div>";
+        h += "<div class='bp-sec'><h3>Cargar un banco</h3>" +
+          "<div class='bp-fila'><input id='bp-nombre' placeholder='Nombre (p. ej. Porcentajes 2º ESO)' style='flex:1;min-width:220px'></div>" +
+          "<textarea id='bp-texto' rows='3' style='width:100%' placeholder='Pega aquí las celdas copiadas de la hoja de cálculo, con la fila de títulos'></textarea>" +
+          "<div class='bp-fila'><button class='bp-b pri' data-a='pegar'>📋 Guardar lo pegado</button>" +
+          "<button class='bp-b' data-a='archivo'>📂 Abrir archivo…</button><input type='file' id='bp-file' accept='.tsv,.csv,.txt' hidden></div>" +
+          "<div class='bp-fila'><input id='bp-url' placeholder='Enlace de Google Sheets publicado como CSV (…/pub?output=csv)' style='flex:1;min-width:260px'><button class='bp-b' data-a='url'>🔗 Descargar</button></div></div>";
+        h += "<div class='bp-pie'><span class='bp-msg'>" + nDisp + " preguntas con este filtro" + (window.katex ? "" : " · fórmulas: cargando KaTeX…") + "</span><button class='bp-b pri' data-a='cerrar'>Cerrar</button></div>";
+        var y = c.scrollTop; c.innerHTML = h; c.scrollTop = y;
+      }
+      alCentral.push(function () { if (document.body.contains(f)) pintar(); });
+      function resultado(r) {
+        msg = r.preguntas.length ? "✔ «" + r.nombre + "»: " + r.preguntas.length + " preguntas cargadas." + (r.avisos.length ? " Avisos: " + r.avisos.slice(0, 3).join(" ") + (r.avisos.length > 3 ? "…" : "") : "")
+          : "⚠️ " + (r.avisos[0] || "No se ha encontrado ninguna pregunta.");
+        pintar();
+      }
+      function descargar(nombre, url) {
+        msg = "Descargando…"; pintar();
+        fetch(url).then(function (res) { if (!res.ok) throw new Error("HTTP " + res.status); return res.text(); })
+          .then(function (txt) { resultado(anadir(nombre, txt, "enlace", url)); })
+          .catch(function (e) { msg = "⚠️ No se pudo descargar (" + e.message + "). Comprueba que la hoja está publicada en la web como CSV y que hay conexión. Lo ya guardado sigue funcionando sin conexión."; pintar(); });
+      }
+      pintar();
+      c.addEventListener("change", function (e) {
+        var el = e.target;
+        if (el.dataset.act !== undefined) { var n = el.dataset.act, i = cfg.activos.indexOf(n); if (el.checked && i === -1) cfg.activos.push(n); if (!el.checked && i > -1) cfg.activos.splice(i, 1); }
+        else if (el.dataset.tema !== undefined) { var t = el.dataset.tema, j = cfg.temasFuera.indexOf(t); if (!el.checked && j === -1) cfg.temasFuera.push(t); if (el.checked && j > -1) cfg.temasFuera.splice(j, 1); }
+        else if (el.dataset.nivel !== undefined) { var nv = +el.dataset.nivel, k = cfg.niveles.indexOf(nv); if (el.checked && k === -1) cfg.niveles.push(nv); if (!el.checked && k > -1) cfg.niveles.splice(k, 1); }
+        else if (el.dataset.tipo !== undefined) { var tp = el.dataset.tipo, q = cfg.tipos.indexOf(tp); if (el.checked && q === -1) cfg.tipos.push(tp); if (!el.checked && q > -1) cfg.tipos.splice(q, 1); }
+        else if (el.id === "bp-fcurso") { fCurso = el.value; SV("banco_preg_fcurso", fCurso); msg = ""; pintar(); return; }
+        else if (el.id === "bp-sn" || el.id === "bp-sc" || el.id === "bp-cfgnombre" || el.id === "bp-snombre") return;
+        else if (el.dataset.q !== undefined) { var kq = el.dataset.q, iq = cfg.fuera.indexOf(kq); if (el.checked && iq > -1) cfg.fuera.splice(iq, 1); if (!el.checked && iq === -1) cfg.fuera.push(kq); }
+        else if (el.id === "bp-file" && el.files[0]) {
+          var file = el.files[0], rd = new FileReader();
+          rd.onload = function () { resultado(anadir(c.querySelector("#bp-nombre").value || file.name.replace(/\.[^.]+$/, ""), rd.result, "archivo")); };
+          rd.readAsText(file, "utf-8");
+          return;
+        } else return;
+        guardar(); msg = ""; pintar();
+      });
+      c.addEventListener("input", function (e) { if (e.target.id === "bp-cfgnombre") nomCfg = e.target.value; if (e.target.id === "bp-snombre") nomSet = e.target.value; });
+      c.addEventListener("toggle", function (e) { if (e.target.id === "bp-ver" && e.target.open !== verAbierto) { verAbierto = e.target.open; pintar(); } }, true);
+      c.addEventListener("click", function (e) {
+        var b = e.target.closest("button"); if (!b) return;
+        if (b.dataset.del) { if (confirm("¿Quitar «" + b.dataset.del + "» de este navegador? (El archivo o la hoja original no se tocan.)")) { delete bancos[b.dataset.del]; cfg.activos = cfg.activos.filter(function (x) { return x !== b.dataset.del; }); guardar(); msg = ""; pintar(); } return; }
+        if (b.dataset.rec) { descargar(b.dataset.rec, bancos[b.dataset.rec].url); return; }
+        if (b.dataset.usarcfg) { usarConf(b.dataset.usarcfg); msg = "✔ Usando «" + b.dataset.usarcfg + "»: " + disponibles().length + " preguntas."; pintar(); return; }
+        if (b.dataset.delcfg) { if (confirm("¿Borrar la configuración «" + b.dataset.delcfg + "»?")) { var cc = LS(K_CONF, {}); delete cc[b.dataset.delcfg]; SV(K_CONF, cc); msg = ""; pintar(); } return; }
+        var a = b.dataset.a;
+        if (a === "pegar") resultado(anadir(c.querySelector("#bp-nombre").value, c.querySelector("#bp-texto").value, "pegado"));
+        else if (a === "archivo") c.querySelector("#bp-file").click();
+        else if (a === "url") { var u = c.querySelector("#bp-url").value.trim(); if (u) descargar(c.querySelector("#bp-nombre").value || "Hoja de Google", u); }
+        else if (a === "todos" || a === "ninguno") {
+          var visibles = Object.keys(bancos).filter(function (n) { var x = bancos[n]; return x.central && (!fCurso || (x.introduce + "," + x.repasa).split(",").map(function (y) { return y.trim(); }).indexOf(fCurso) > -1); });
+          if (a === "todos") visibles.forEach(function (n) { if (cfg.activos.indexOf(n) === -1) cfg.activos.push(n); });
+          else cfg.activos = cfg.activos.filter(function (n) { return !(bancos[n] && bancos[n].central); });
+          guardar(); msg = ""; pintar();
+        }
+        else if (a === "qtodas" || a === "qninguna") {
+          var ks = candidatas().map(function (x) { return x.k; });
+          cfg.fuera = cfg.fuera.filter(function (k) { return ks.indexOf(k) === -1; });
+          if (a === "qninguna") cfg.fuera = cfg.fuera.concat(ks);
+          guardar(); msg = ""; pintar();
+        }
+        else if (a === "publicar") { var pr = publicar(); msg = "✔ Descargado bancos-publicados.js (" + pr.configuraciones + " configuraciones, " + pr.bancos + " bancos). Muévelo a JUEGOS - DINÁMICAS/_BANCOS/."; pintar(); }
+        else if (a === "guardarcfg") {
+          var nom = c.querySelector("#bp-cfgnombre").value.trim(); if (!nom) { msg = "Pon un nombre a la configuración."; pintar(); return; }
+          var cc2 = confs(); cc2[nom] = JSON.parse(JSON.stringify(cfg)); SV(K_CONF, Object.keys(cc2).reduce(function (o, k) { if (!cc2[k].publicada && !cc2[k].estudio) o[k] = cc2[k]; return o; }, {})); nomCfg = null; msg = "✔ Configuración «" + nom + "» guardada."; pintar();
+        }
+        else if (a === "sortear") {
+          var nn = parseInt(c.querySelector("#bp-sn").value, 10) || 16, nombreS = c.querySelector("#bp-snombre").value.trim() || ("Conjunto " + new Date().toLocaleString("es-ES", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }));
+          var hecho = sortear(nombreS, nn, c.querySelector("#bp-sc").checked); if (hecho) nomSet = null;
+          msg = hecho ? "✔ Creado «" + nombreS + "» con " + hecho + " preguntas numeradas del 1 al " + hecho + (hecho < nn ? " (no había más con este filtro)" : "") + ". Está en «Bancos de este navegador»." : "⚠️ El filtro no deja ninguna pregunta.";
+          pintar();
+        }
+        else if (a === "cerrar") { f.remove(); fin(); }
+      });
+    });
+  }
+
+  window.BancoPreguntas = {
+    config: function () { return JSON.parse(JSON.stringify(cfg)); }, ponConfig: function (c) { for (var k in c) cfg[k] = c[k]; mazo = null; siguiente.f = null; },
+    gestionar: gestionar, mostrar: mostrar, responder: responder, siguiente: siguiente, porNumero: porNumero, comprobar: comprobar,
+    disponibles: function () { return disponibles().length; },
+    lista: function () { leerBancos(); return Object.keys(bancos).sort().map(function (n) { return { nombre: n, n: bancos[n].preguntas.length }; }); },
+    info: function (nombre) {
+      leerBancos(); var b = bancos[nombre]; if (!b) return null;
+      var ns = b.preguntas.map(function (q) { return q.n; });
+      return { n: ns.length, min: Math.min.apply(null, ns), max: Math.max.apply(null, ns), comprobables: b.preguntas.filter(function (q) { return q.comprobar; }).length };
+    },
+    /** Todas las preguntas de un banco (copias), en el orden del banco. */
+    preguntas: function (nombre) { leerBancos(); var b = bancos[nombre]; return b ? b.preguntas.map(preparar) : []; },
+    /** Llama a fn cuando KaTeX esté listo (o ya, si lo está). */
+    alListo: function (fn) { if (window.katex) fn(); else repintar.push(fn); },
+    imagenHTML: imagenHTML,
+    cargarTexto: function (nombre, texto) { return anadir(nombre, texto, "juego"); }, analizar: analizar, mates: mates,
+    configuraciones: function () { return Object.keys(confs()).sort(); },
+    usarConfiguracion: usarConf,
+    sortear: function (nombre, n, soloComprobables) { return sortear(nombre, n, soloComprobables); },
+    publicar: publicar,
+    version: 7
+  };
+})();
+</script>
+<!-- ================== FIN BANCO-PREGUNTAS ================== -->

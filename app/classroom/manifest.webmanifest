@@ -1,0 +1,26 @@
+{
+  "id": "/app/classroom/",
+  "name": "Classroom",
+  "short_name": "Classroom",
+  "description": "Tareas de Classroom en varios grupos a la vez.",
+  "start_url": "/app/classroom/",
+  "scope": "/app/classroom/",
+  "display": "standalone",
+  "background_color": "#f6f4ee",
+  "theme_color": "#0f7b6c",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "/app/classroom/icono-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/app/classroom/icono-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
